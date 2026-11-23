@@ -867,6 +867,14 @@
         font-variant-numeric: tabular-nums;
         white-space: nowrap;
       }
+      /* The Next rollover value (date + amount) is wider than a
+         phone-width frame on one line: it wraps inside its row
+         instead of overhanging the card's right edge. */
+      .stat strong.stat-val--wrap {
+        white-space: normal;
+        overflow-wrap: break-word;
+        min-width: 0;
+      }
       .stat strong.stat--green { color: var(--green-text); }
 
       .calc-label {
@@ -985,7 +993,9 @@
          it is rendered on: only its own pure field is keyed to
          real transparency at render time — the black-field
          marks by the lv-key-black filter, the white-field
-         Mastercard mark by lv-key-white — across a narrow ramp
+         Mastercard mark keyed in-page on a canvas across the
+         same ramp (the lv-key-white filter below is its
+         fallback) — across a narrow ramp
          hugging the pure field value, so each mark's own dark
          tones and glow survive at full strength. In both
          viewing themes alike, with no blend mode and no
@@ -2596,7 +2606,10 @@
          transparent at 240/255, fully opaque by 219/255). Every
          other pixel — each mark's own dark tones, facets, and
          glow — renders at full strength, exactly as supplied.
-         The image files themselves are never altered. -->
+         The image files themselves are never altered. The
+         white key here is the fallback for the footer Mastercard
+         mark, which is keyed in-page at render time (see the
+         FOOTER MARK KEYING script) across this same ramp. -->
     <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
       <defs>
         <filter id="lv-key-white" color-interpolation-filters="sRGB">
@@ -3078,7 +3091,7 @@
                   <div class="stat"><span>Methodology</span><strong>Beta 0.54 · Alpha 7.9</strong></div>
                   <div class="stat"><span>S&amp;P 500 return</span><strong>0.005</strong></div>
                   <div class="stat"><span>Recorded flows</span><strong>MUSDV -1 · MUSDV -100</strong></div>
-                  <div class="stat"><span>Next rollover</span><strong>January 18, 2027 · $12,512.94 per MWh</strong></div>
+                  <div class="stat"><span>Next rollover</span><strong class="stat-val--wrap">January 18, 2027 · $12,512.94 per MWh</strong></div>
                 </div>
                 <p class="mtm-note">CBB3 is carried at the bond mark
                    for November 22, 2026, from the bond-cycle daily
@@ -3464,7 +3477,7 @@
               <div class="stat-list">
                 <div class="stat"><span>NAV, per MWh</span><strong id="nav-per-mwh">—</strong></div>
                 <div class="stat"><span>System net value</span><strong id="nav-total">—</strong></div>
-                <div class="stat"><span>Next rollover</span><strong id="nav-next">—</strong></div>
+                <div class="stat"><span>Next rollover</span><strong class="stat-val--wrap" id="nav-next">—</strong></div>
               </div>
             </section>
 
@@ -6430,6 +6443,59 @@
           if (currentTool === 'drift' && !motes.length) driftSeed();
           if (currentTool === 'mandala' && !manSeeded) manSeed();
         });
+      })();
+    </script>
+
+    <script>
+      /* ============================================================
+         FOOTER MARK KEYING — the white-field Mastercard mark.
+         The supplied file is used exactly as shared; its pure
+         white field is keyed to real transparency at render time,
+         in the page, so the emblem floats with no background of
+         its own on any surface, in either theme — the same ramp
+         as the lv-key-white filter (fully transparent at an
+         average channel of 240/255, fully opaque by 219/255),
+         computed per pixel on a canvas and swapped in as the
+         image source. The black-field marks keep the lv-key-black
+         SVG filter. If keying cannot run, the lv-key-white filter
+         on the image remains as the fallback.
+         ============================================================ */
+      (function () {
+        var img = document.querySelector(
+          '.brand-btn img.brand-img--mastercard');
+        if (!img) return;
+        var done = false;
+        function key() {
+          if (done) return;
+          done = true;
+          try {
+            var w = img.naturalWidth, h = img.naturalHeight;
+            if (!w || !h) return;
+            var canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            var ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0);
+            var imageData = ctx.getImageData(0, 0, w, h);
+            var d = imageData.data;
+            var HI = 240 / 255, LO = 219 / 255, SPAN = HI - LO;
+            for (var i = 0; i < d.length; i += 4) {
+              var lum = (d[i] + d[i + 1] + d[i + 2]) / 3 / 255;
+              var f = (HI - lum) / SPAN;
+              if (f >= 1) continue;
+              if (f < 0) f = 0;
+              d[i + 3] = Math.round(d[i + 3] * f);
+            }
+            ctx.putImageData(imageData, 0, 0);
+            img.src = canvas.toDataURL('image/png');
+            img.style.filter = 'none';
+          } catch (e) {
+            /* Keying unavailable: the lv-key-white SVG filter
+               stays on the image as the fallback. */
+          }
+        }
+        if (img.complete && img.naturalWidth) key();
+        else img.addEventListener('load', key);
       })();
     </script>
 
