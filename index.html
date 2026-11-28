@@ -3751,11 +3751,12 @@
                  raise meter, a record-commitment action (no money
                  moves), and the two deposit routes — Square for
                  smaller amounts, Wallet Sign for larger amounts.
-                 The offering record starts empty of member data;
-                 commitments and deposits recorded here also
-                 appear in Money's investment transactions. The
-                 operator pipeline, cap table, and MAP ledger are
-                 not part of this member view. -->
+                 The offering record is kept on this device under
+                 the connected wallet, so commitments and deposits
+                 recorded here also appear in Money's investment
+                 transactions — in this session and when the same
+                 wallet returns. The operator pipeline, cap table,
+                 and MAP ledger are not part of this member view. -->
             <section class="card" id="offering-card" aria-label="Blessed Phoenix Offering">
               <h3>Blessed Phoenix Offering</h3>
               <p>The offering, open to members here in the
@@ -3776,11 +3777,11 @@
                 <div class="stat"><span>Recorded on this membership</span><strong id="offer-recorded">$0.00</strong></div>
                 <div class="stat"><span>Raise target</span><strong>$2,000,000</strong></div>
               </div>
-              <p class="card-note">The record starts empty —
-                 nothing stands against the raise until you record
-                 a commitment or make a deposit below. What you
-                 record appears here and in your investment
-                 transactions in Money.</p>
+              <p class="card-note">What you record is kept on
+                 this device, under your connected wallet, and
+                 appears here and in your investment transactions
+                 in Money — in this session and when you return
+                 with the same wallet.</p>
 
               <h4>Record a commitment</h4>
               <p>Enter the amount you are committing to the
@@ -4363,6 +4364,10 @@
                  9000 Control &amp; Reconciliation. Your Blessed
                  Phoenix holding is an asset position, recorded
                  under 1000 Assets.</p>
+              <p class="card-note">Kept on this device, under
+                 your connected wallet — your record returns when
+                 the same wallet connects again on this device.
+                 It does not sync to other devices.</p>
               <p id="inv-record-empty">No investment transactions
                  recorded yet — commitments and deposits from the
                  Blessed Phoenix Offering appear here as you record
@@ -6086,6 +6091,11 @@
         var tabs = document.querySelectorAll('.tab[data-view]');
         var sideTabs = document.querySelectorAll('.snav[data-view]');
         function switchView(name) {
+          /* Opening a view re-checks the investment record
+             against the held wallet connection: restored
+             records belong to their own wallet only, and the
+             Money / Membership views are where they show. */
+          investSyncWallet();
           Object.keys(views).forEach(function (key) {
             views[key].hidden = key !== name;
           });
@@ -6419,20 +6429,222 @@
         );
 
         /* Blessed Phoenix Offering — the investment record.
-           One record for this session, shared by the offering
-           card in Membership and Money's investment transactions:
-           every commitment and every deposit (Square route and
-           Wallet Sign route) recorded in the offering is entered
-           here once and shown in both places, tagged to the
-           ecosystem chart of accounts — the holding is an asset
-           position, 1000 · Assets. The record starts empty of
-           member data, and shows only what has been recorded;
-           nothing is presented as settled beyond what an entry
-           itself states. Recording a commitment moves no money.
-           Wallet Sign deposits are entered by the operations
-           sheet below, only after the wallet has submitted the
-           signed transfer. */
+           One record, shared by the offering card in Membership
+           and Money's investment transactions: every commitment
+           and every deposit (Square route and Wallet Sign route)
+           recorded in the offering is entered here once and
+           shown in both places, tagged to the ecosystem chart of
+           accounts — the holding is an asset position,
+           1000 · Assets. The record shows only what has been
+           recorded; nothing is presented as settled beyond what
+           an entry itself states. Recording a commitment moves
+           no money. Wallet Sign deposits are entered by the
+           operations sheet below, only after the wallet has
+           submitted the signed transfer.
+
+           DEVICE PERSISTENCE: the record is kept in this
+           browser's storage, on this device only, keyed to the
+           connected wallet — and, where a membership User ID is
+           signed in, under a member-scoped key alongside the
+           wallet key, with the stored record carrying that
+           member label so a different signed-in member never
+           loads it. Restored records load only after the wallet
+           connects (the Money sign-in with the wallet ID — the
+           same pattern the MUSDV statement follows): before a
+           wallet is connected nothing stored is read or shown,
+           disconnecting clears the record from view, and each
+           wallet's record is read only under its own key, so
+           one wallet's records never appear under another.
+           Entries recorded while no wallet is connected stay in
+           this session's view and join the wallet's record when
+           it connects. Only amounts, directions, and record
+           labels are stored — never a key, a signature, or a
+           credential; the gate password is never read here (the
+           User ID alone is observed, as the member label). The
+           record does not sync to other devices, and clearing
+           the browser's site data clears it. The MUSDV
+           statement is separate and untouched: it keeps reading
+           Transfer events live from the chain each session, and
+           a Wallet Sign deposit keeps its distinct labeling in
+           each record. */
         var investEntries = [];
+        var investReady = false;
+        var investBoundAddress = null;
+        var investActiveKey = null;
+        var investMemberKey = null;
+        var investLoadedMember = null;
+        var investGuarded = false;
+        var investMemberId = null;
+        var INVEST_STORE_PREFIX = 'luxevault-investments-v1:';
+
+        /* Read one stored record by its exact key. Anything
+           malformed — or not matching the entry shape the page
+           itself writes — reads as no record, never as data. */
+        function investReadKey(key) {
+          try {
+            var raw = window.localStorage.getItem(key);
+            if (!raw) return null;
+            var data = JSON.parse(raw);
+            if (!data || !Array.isArray(data.entries)) return null;
+            var entries = [];
+            data.entries.forEach(function (e) {
+              if (!e || typeof e.type !== 'string' ||
+                  typeof e.detail !== 'string' ||
+                  typeof e.status !== 'string') return;
+              var when = new Date(e.when);
+              if (isNaN(when.getTime())) return;
+              entries.push({
+                type: e.type,
+                amount: (typeof e.amount === 'number' &&
+                         isFinite(e.amount)) ? e.amount : null,
+                detail: e.detail,
+                status: e.status,
+                holding: !!e.holding,
+                when: when
+              });
+            });
+            return {
+              member: typeof data.member === 'string'
+                ? data.member : null,
+              entries: entries
+            };
+          } catch (e) { return null; }
+        }
+        /* Save the current record under the bound wallet's
+           key (and its member-scoped key, when a member is
+           signed in). While no wallet is bound, nothing is
+           written — the entries stay session-only until a
+           wallet connects. When the stored wallet record
+           belongs to a different signed-in member (guarded),
+           only the member-scoped key is written, so that
+           member's record is never overwritten. */
+        function investSave() {
+          if (!investActiveKey) return;
+          try {
+            var payload = JSON.stringify({
+              member: investMemberId || investLoadedMember || null,
+              entries: investEntries.map(function (e) {
+                return {
+                  type: e.type,
+                  amount: (typeof e.amount === 'number' &&
+                           isFinite(e.amount)) ? e.amount : null,
+                  detail: e.detail,
+                  status: e.status,
+                  holding: !!e.holding,
+                  when: e.when.toISOString()
+                };
+              })
+            });
+            if (!investGuarded) {
+              window.localStorage.setItem(investActiveKey, payload);
+            }
+            if (investMemberKey) {
+              window.localStorage.setItem(investMemberKey, payload);
+            }
+          } catch (e) { /* storage unavailable: session-only */ }
+        }
+        /* Load the stored record for one wallet address and
+           bind the save keys to it. The member-scoped record
+           wins when one exists; the wallet record is refused
+           when it carries a different signed-in member's
+           label. */
+        function investLoadStored(norm) {
+          var baseKey = INVEST_STORE_PREFIX + norm;
+          var memberKey = investMemberId
+            ? baseKey + '::' + encodeURIComponent(investMemberId)
+            : null;
+          investActiveKey = baseKey;
+          investMemberKey = memberKey;
+          investLoadedMember = null;
+          investGuarded = false;
+          if (memberKey) {
+            var own = investReadKey(memberKey);
+            if (own) {
+              investLoadedMember = own.member;
+              return own.entries;
+            }
+          }
+          var base = investReadKey(baseKey);
+          if (!base) return [];
+          if (base.member && investMemberId &&
+              base.member !== investMemberId) {
+            investGuarded = true;
+            return [];
+          }
+          investLoadedMember = base.member;
+          return base.entries;
+        }
+        /* Keep the displayed record bound to the held wallet
+           connection: load the connected wallet's stored
+           record when the binding changes, and clear the view
+           when no wallet is connected, so restored records
+           never show before a connection or under another
+           wallet. Entries recorded while unbound (this
+           session only) join the record of the wallet that
+           connects next. */
+        function investSyncWallet() {
+          if (!investReady) return;
+          var addr = null;
+          try { addr = connectedAddress(); } catch (e) { addr = null; }
+          if (!addr) {
+            if (investBoundAddress) {
+              investBoundAddress = null;
+              investActiveKey = null;
+              investMemberKey = null;
+              investLoadedMember = null;
+              investGuarded = false;
+              investEntries = [];
+              investRender();
+            }
+            return;
+          }
+          var norm = String(addr).toLowerCase();
+          if (investBoundAddress === norm) return;
+          var pending = investBoundAddress
+            ? [] : investEntries.slice();
+          investBoundAddress = norm;
+          var stored = investLoadStored(norm);
+          investEntries = stored.concat(pending);
+          investRender();
+          if (pending.length) investSave();
+        }
+        investReady = true;
+        /* The membership ID, where one is signed in: the gate's
+           User ID, observed from its own form as it is
+           submitted — the identifier only; the password field
+           is never read, and nothing of the gate is stored by
+           this. (Wallet-only sign-ins carry no User ID; their
+           records key to the wallet alone.) */
+        var investAuthForm = document.getElementById('auth-form');
+        var investAuthUser = document.getElementById('auth-user');
+        if (investAuthForm && investAuthUser) {
+          investAuthForm.addEventListener('submit', function () {
+            var v = investAuthUser.value.trim();
+            if (v) investMemberId = v;
+          });
+        }
+        /* Load on connection, clear on disconnect — registered
+           once the connect hook has loaded (its script follows
+           this one), following the statement's pattern. */
+        (function investWireWallet(tries) {
+          var hook = window.ThirdwebConnectHook;
+          if (hook && hook.onConnect) {
+            hook.onConnect(function () { investSyncWallet(); });
+            var prevDisconnect = hook.disconnect;
+            hook.disconnect = function () {
+              prevDisconnect();
+              investSyncWallet();
+            };
+            if (window.LuxeVaultThirdweb === hook) {
+              window.LuxeVaultThirdweb.disconnect = hook.disconnect;
+            }
+            investSyncWallet();
+          } else if (tries < 60) {
+            setTimeout(function () {
+              investWireWallet(tries + 1);
+            }, 50);
+          }
+        })(0);
         function investFmtUsd(n) {
           return '$' + n.toLocaleString('en-US', {
             minimumFractionDigits: 2, maximumFractionDigits: 2
@@ -6501,6 +6713,7 @@
             holding: !!holding,
             when: new Date()
           });
+          investSave();
           investRender();
         }
         /* Record commitment: records the amount in the offering
