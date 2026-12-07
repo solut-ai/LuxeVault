@@ -1165,18 +1165,23 @@
          it again clears the filter.
          The supplied mark files are used exactly as shared —
          never converted, cropped, or recolored. Each emblem
-         floats with no background of its own on ANY background
-         it is rendered on: only its own pure field is keyed to
-         real transparency at render time — the black-field
-         marks by the lv-key-black filter, the white-field
-         Mastercard mark keyed in-page on a canvas across the
-         same ramp (the lv-key-white filter below is its
-         fallback) — across a narrow ramp
-         hugging the pure field value, so each mark's own dark
-         tones and glow survive at full strength. In both
-         viewing themes alike, with no blend mode and no
-         backdrop, chip, or plate behind any mark, so the emblem
-         reads the same whatever surface sits behind it. All six
+         floats with no background of its own, by render-time
+         treatment only — the sizing and float standard the
+         Connect sheets carry. The black-field marks float by
+         the screen blend: black screened over the dark field
+         returns the field color, so the field disappears and
+         each mark's own colors and dark tones stand at full
+         strength. In light viewing the row sits on the pale
+         field, where a blend would wash the marks out to the
+         field color, so there the same marks key their black
+         field to real transparency instead (the lv-key-black
+         filter) — the same float, no box of their own, in the
+         light theme too. The white-field Mastercard mark,
+         whose field no blend can float, keys its white field
+         to real transparency in both themes — in-page on a
+         canvas across the lv-key-white ramp (the lv-key-white
+         filter below is its fallback). No backdrop, chip, or
+         plate sits behind any mark. All six
          marks stay in a single row: the row never wraps and the
          buttons share its width equally, narrowing together on
          small screens rather than spilling a mark onto a
@@ -1203,44 +1208,79 @@
         transition: opacity 0.2s ease;
       }
       .brand-btn:hover { opacity: 1; }
-      /* Equal visual scale, persistent, with every mark's
-         natural proportions intact: the supplied files frame
-         their artwork differently — OpenSea's artwork fills
-         its frame edge to edge while the other marks sit
-         inside wide fields of their own — so one shared frame
-         size renders the artwork itself at different sizes
-         (OpenSea largest). Instead, each mark is sized by ONE
-         dimension only: the width below is computed from its
-         file's measured artwork box so the artwork's larger
-         dimension lands at the same 24px for all six marks,
-         and height is auto, so the file's own aspect ratio is
-         preserved exactly — no mark is stretched or squashed
-         in any theme, state, or re-render. The files
-         themselves are untouched — sizing only. */
+      /* One equal GLYPH height — 24px — for every mark in the
+         row, measured from each file's own glyph bounding box,
+         not the image box, with natural proportions locked
+         throughout: the supplied files frame their glyphs
+         differently — Apple's glyph is ≈52% of its frame
+         height, MetaMask's fox ≈41%, Trust's shield ≈47% —
+         so each image renders taller than 24px by its glyph's
+         own share of its frame and the blended / keyed field
+         overflows the row invisibly, which puts the glyph
+         itself at 24px, centered by the small translateY that
+         matches each glyph's own center in its frame. Every
+         image scales by its height alone, width free, with an
+         explicit aspect-ratio from its file's own pixel
+         dimensions and flex: none + max-width: none, so no
+         mark in the row can be stretched or squeezed in
+         either direction, in any theme, state, or re-render.
+         The files themselves are untouched — sizing and
+         render-time treatment only. */
       .brand-btn img {
         display: block;
-        height: auto;
+        width: auto;
+        flex: none;
+        max-width: none;
+        mix-blend-mode: screen;
+      }
+      /* Light viewing: the row sits on the pale field, where
+         the screen blend would wash every mark out to the
+         field color, so the black-field marks key their field
+         to real transparency (lv-key-black) instead — the
+         same float, no box of their own, in the light theme
+         too. The glyph heights and proportions above are
+         unchanged. */
+      :root[data-theme="light"] .brand-btn img {
+        mix-blend-mode: normal;
         filter: url(#lv-key-black);
       }
       .brand-btn img.brand-img--apple {
-        width: 43.5px;
+        height: 46.3px;
+        aspect-ratio: 1125 / 1108;
+        transform: translateY(0.2px);
       }
+      /* Mastercard's field is white, which no blend can
+         float: it keys to real transparency in both themes —
+         in-page on a canvas (see the FOOTER MARK KEYING
+         script), with the lv-key-white filter as fallback. */
       .brand-btn img.brand-img--mastercard {
-        width: 27.3px;
+        height: 45.4px;
+        aspect-ratio: 800 / 800;
+        mix-blend-mode: normal;
+        filter: url(#lv-key-white);
+        transform: translateY(0.2px);
+      }
+      :root[data-theme="light"] .brand-btn img.brand-img--mastercard {
         filter: url(#lv-key-white);
       }
       .brand-btn img.brand-img--opensea {
-        width: 24px;
+        height: 52px;
+        aspect-ratio: 1125 / 2436;
       }
       .brand-btn img.brand-img--metamask {
-        width: 56.1px;
-        transform: translateY(1.9px);
+        height: 58.1px;
+        aspect-ratio: 988 / 988;
+        transform: translateY(2px);
       }
       .brand-btn img.brand-img--coinbase {
-        width: 37.9px;
+        height: 39.1px;
+        aspect-ratio: 417 / 430;
+        transform: translateY(0.1px);
       }
       .brand-btn img.brand-img--trust {
-        width: 51.5px;
+        height: 51.5px;
+        aspect-ratio: 957 / 957;
+        transform: translateY(-0.4px);
       }
       /* The active outline rides on the button — the same
          44px box for every mark — so the active state renders
@@ -1277,12 +1317,15 @@
          MetaMask / Coinbase Wallet / Trust Wallet on the wallet
          options, with the radiant purple feather (Robinhood's
          mark) on Robinhood Wallet. Same supplied files, same
-         floating treatment as the footer row: each mark's black
-         field is keyed out at render time in both themes — to
-         real transparency (lv-key-black) for every mark, the
-         feather included — so the emblem floats with no
-         background of its own on whatever button surface sits
-         behind it. At sheet size the marks
+         sizing and float standard as the footer row: each
+         mark's black field is blended away at render time by
+         the screen blend on the dark sheet — the feather
+         included — so the emblem floats with no background of
+         its own on whatever button surface sits behind it; in
+         light viewing, where the sheet is white and a blend
+         would wash the emblems out to white, the same marks
+         key their black field to real transparency
+         (lv-key-black) instead. At sheet size the marks
          are too small to read floating on their own, so each
          sits inside a ring with a silver lining — the ring is
          transparent inside; the emblem still floats within it. */
@@ -1306,44 +1349,76 @@
         justify-content: center;
         flex: none;
       }
-      /* Same equal-scale treatment as the footer row: each
-         emblem is sized by width only, computed from its
-         file's measured artwork box so the artwork's larger
-         dimension lands at the same 16px for each, with
-         height auto so each file's natural aspect ratio is
-         preserved — no emblem is stretched, squashed, larger,
-         or smaller than the rest, in any theme, state, or
-         re-render. */
+      /* The same sizing standard as the footer row, at sheet
+         scale: ONE equal glyph height — 16px — for every
+         emblem, measured from each file's own glyph bounding
+         box, with natural proportions locked. Each image
+         renders taller than 16px by its glyph's own share of
+         its frame (Apple ≈52%, MetaMask ≈41%, Coinbase ≈61%,
+         Trust ≈47%, the feather ≈30%) and the blended / keyed
+         field overflows the ring invisibly, which puts the
+         glyph itself at 16px, centered by the small translate
+         that matches each glyph's own center in its frame.
+         Every emblem scales by its height alone, width free,
+         with an explicit aspect-ratio from its file's own
+         pixel dimensions and flex: none + max-width: none on
+         the base rule — no emblem is stretched, squashed,
+         larger, or smaller than the rest, in any theme,
+         state, or re-render. */
       .tw-emblem {
         display: block;
         flex: none;
-        height: auto;
+        max-width: none;
+        width: auto;
+        mix-blend-mode: screen;
+      }
+      /* Light viewing: the sheet is white, where the screen
+         blend would wash every emblem out to white, so the
+         emblems key their black field to real transparency
+         (lv-key-black) instead — the same float, no box of
+         their own, in the light theme too. */
+      :root[data-theme="light"] .tw-emblem {
+        mix-blend-mode: normal;
         filter: url(#lv-key-black);
       }
-      .tw-emblem--apple { width: 29px; }
+      .tw-emblem--apple {
+        height: 30.9px;
+        aspect-ratio: 1125 / 1108;
+        transform: translateY(0.2px);
+      }
       .tw-emblem--metamask {
-        width: 37.4px;
+        height: 38.7px;
+        aspect-ratio: 988 / 988;
         transform: translateY(1.3px);
       }
-      .tw-emblem--coinbase { width: 25.3px; }
-      .tw-emblem--trust { width: 34.3px; }
+      .tw-emblem--coinbase {
+        height: 26.1px;
+        aspect-ratio: 417 / 430;
+        transform: translateY(0.1px);
+      }
+      .tw-emblem--trust {
+        height: 34.3px;
+        aspect-ratio: 957 / 957;
+        transform: translateY(-0.3px);
+      }
       /* Robinhood Wallet: the supplied radiant purple feather
          (Robinhood's own mark), used verbatim
-         (data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAkACQAAD/4QDqRXhpZgAATU0AKgAAAAgABgESAAMAAAABAAEAAAEaAAUAAAABAAAAVgEbAAUAAAABAAAAXgEoAAMAAAABAAIAAAEyAAIAAAAUAAAAZodpAAQAAAABAAAAegAAAAAAAACQAAAAAQAAAJAAAAABMjAyNjoxMToyNiAwMDo1MDowNwAABZADAAIAAAAUAAAAvJKGAAcAAAASAAAA0KABAAMAAAABAAEAAKACAAQAAAABAAADaKADAAQAAAABAAAD0QAAAAAyMDI2OjExOjI2IDAwOjUwOjA3AEFTQ0lJAAAAU2NyZWVuc2hvdP/tADhQaG90b3Nob3AgMy4wADhCSU0EBAAAAAAAADhCSU0EJQAAAAAAENQdjNmPALIE6YAJmOz4Qn7/wAARCAPRA2gDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9sAQwABAQEBAQECAQECAwICAgMEAwMDAwQGBAQEBAQGBwYGBgYGBgcHBwcHBwcHCAgICAgICQkJCQkLCwsLCwsLCwsL/9sAQwECAgIDAwMFAwMFCwgGCAsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsL/90ABAA3/9oADAMBAAIRAxEAPwD/AD/6KKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKAP//Q/wA/+iiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigD//0f8AP/ooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooA//9L/AD/6KKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKAP//T/wA/+iiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigD//1P8AP/ooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooA//9X/AD/6KKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKAP//W/wA/+iiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigD//1/8AP/ooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooA//9D/AD/6KKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKAP//R/wA/+iiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigD//0v8AP/ooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooA//9P/AD/6KKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKAP//U/wA/+iiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigD//1f8AP/ooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooA//9b/AD/6KKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKAP//X/wA/+iiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigD//0P8AP/ooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooA//9H/AD/6KKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKAP//S/wA/+iiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKAJCu3nGaUHd8uOK+mvg7+x7+0b8eY0vvhz4Yurmwf7t/PttrUgdcSysivj0Tc3tX6N+Af+CKXxQ1PbJ8R/GGm6SpwxSxhkvXx6ZcwDP03D619XlPBeeZklLBYOcovr8K/8ClZGU69OHxM/EoDHO39aTLD7xxX9MXhv/gi5+zvYwIfFPiLXtRlX7xgeC2jb8DFKf8Ax+vYtJ/4JO/sYWChbrRb+9I/573865/79lK+ww/gtxFVXv8Asof4p/8AyKkclTNaMN7n8nwUDmlr+ukf8Euf2GYhs/4Qtnz/ABf2lf8A/wAk1l33/BKr9iK6UrB4YuLUn+KLUro4/wC+5nrtfgXn1rqtR/8AAp//ACByS4gw8ekvw/zP5KOdvHFAjIYCv6hPEH/BG39lvVEZtD1LXtMkP3QtzFMg+oeAk/8Afa18l/ET/giZ4utY3uvhX43tL/byLfU7Z7U49PNiaZWb/gK14+O8IuJsMuaOHU/8E4/k7P7hw4gwUviqcvrofhZjnp+FPTKtgda+iPjh+y78eP2d7tbb4ueH7jT7eRtsV2As1rKfRJoyybu+wkMO4r52QhT65r88xeDr4Ws6GJpuE1upKz+5nsRqRnHmg7oioooriKCiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigD/9P/AD/6KKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKAJAOMr1pAWb3oDDoeleq/Cb4RePvjf43tPh98N9Oe/wBSu+iqcLGg6yO3RUXux+nUgV1UKNStONKirzeiS3YJHMeDvB3ijx94ksvCHgywl1LUtQlEVvbwjc8jkdh7dSegHJ4r+lL9jj/gmF8N/hBplt40+Olpb+JfFMihvssoEljZH0VD8ssg/id1Kg/cXjcffv2Ov2Jfh9+yh4ZFxHs1XxXexgX2psn8PUxQA/ciB/4E55P8Kj7eDbDjdzX9N8BeF1HARWOzeKniOkN4w/8Akpfgun8x2LByteRLFHHDGsMIVERdqqvCqFqRcqKrrJt4apgcc5r9pTuebWwZIsn405slcg1HT/u8qauL6M8qthCQnHTml3buetRqQO9PAB6Nj9avnPKrYPqP3tTQSDTd606rUmeRXwSZjeKPDHhrxroF34U8YWUOo6bfxmOeC4QNHIp7EH/K1/Ih+3d+yjffso/GaTQNPLzeHNXVrvR7hxlvJBAaJ27vETtPqCrfxYH9hI55Vq/Oj/gqB8Fofi3+ytqmtWsG/VfCDf2tbEDnyY+LkbvTycuR3ZBX5p4pcLUc2yipiIR/2iinOL62jrKPzW3nY68kr1MNiVD7Mj+SWiiiv4zPvAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooA//9T/AD/6KKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAlZsZ55pAST6ZoIJOOuK+gP2eP2ePiL+0x8Q7b4dfDm28yaT57i4fiC1gH3pZWz8qjsOrHAGScV1YfD1cTVjQoR5py0SRdOm5NRitTM+BXwH+In7RPj62+HXw1tPtF3Nh5pnyILaEHBllbB2oM+5J4ALECv6x/2V/2UPhv+yn4JHhvwlF9q1O5w2panImJbqQen9yJf4EHA/i3EknvP2aP2V/h3+yz8PI/A/gSHzLmTEmoahKB593Nj7zZ6IOiIOEHqxLH3qa04zmv6n8PuAqGTU44zFJTxL69If3Y/wB7+aX/AG6tPi+xwWS+whzVPi/9JMjIxml8zZVl7d4x1quVK/er9TTsVWwpIso9akJU8rVQtjtUittq+c8yrhCcsWp6tt5zuqEMzDB6VID8uQa0TseVWwZNQrMneq6SelTb1qlM8qtgyxvWgAr92oaEZl+9WsX0Z5VbCE29azdd0bT/ABJod94b1iLzrTUIJbedG/iikQo4/EGtDzP8/wCRUjEkdOap8so8sjya+CP4OPGXhm98GeLtU8Ian/x86Xdz2kv+/AxQ/qK5hm3V9cft4+GV8J/tffEHS04EmrzXY/7fMXH/ALUr5IwNma/z8zPCfVsZXwv8k5R+6TR9hCV4pjKKKK84oKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigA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AooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooA//0P8AP/ooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigC7Icgb/AMK+tv2Kv2QPiR+218dNO+DHw9QwRyfv9S1BkLxWFkhG+ZxkZ6hUXI3uyrkZyPCvhZ8MvG3xm+IWk/C34aabLq2ua7cpa2VrB96SRx74AA6sx4VQSSACa/0N/wDgnX+wT4I/YL+Bdt4C0xYrzxPqgjufEGqqMm4usf6pGPzeRDuZIx9XK5c19Fw5kcsfXvL+HH4v8j7bg3hSecYu9R8tCHxS7/3V/WiPcvgP8BPh1+zn8JNH+DfwutPsmkaND5aFuZZpTzJLKf4pJHy7n1Py7V2rXqUsHBUjrXXTW64C9qoT22fmr9yockIRhCPLGJ/TlPDUqdONKlHljH4TjZLffWbLZhOK7Ka19qz5rfP3q7oVTKpROLmt9tZ8lv8AersprZWGazZrWumNRnHUw5x72h/h718dftpftZfD39jH4MXvxS8bYur18waVpyviS+u2HCDH3UXrK+35E/vMwU/Tfxi+KPgH4F/DXV/ix8UL4adomjW5nuJm5bn5VRB/G7thEQcszACv4D/24f2yfiF+2v8AGm6+JXixmttLtS1vo2l7sx2Nnn5V9GkfhpH/AIm6YUKo+Y4r4oWV4bkpfx57f3f7z/Tu/wDt4+D4y4ghlVH2dP8AjT+H+7/e/r4jxP45fGz4gftE/EfVfiz8T7032sarLvkPRI1HCxxr/BGi4VF9PU5NeNlASAo4oRix579q/YP/AIJSf8E57v8AbA8e/wDCyPiTbyQfD3w9Ov2pzlP7SuRyLWNgR8o+UzEHIUgDBcMPw7BYPEZji40aes5vf82z8KwmExGYYmNGmuacv6uz6Y/4JEf8E3D40ubL9q346WGdHtnEvh/TZx/x9TKcC6kB48lT/qw332+b7ijf/RT8cLfy/gt4xb/qCX//AKIevdrXRrDSrC30nTLdLa2tkEUEUSBEiiQYCIF4UAfKqj7teU/HW2A+CfjP/sCaj/6TvX9I5LktDKMueHofFyy5pfzS/r4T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AFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAf/S/wA/+iiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACv6JP+DX39kOP9qz/grR4M1zWbb7Tofwtt5/Gl9uHy+dYFI7Hn++t7NDKB3EZ+o/nbr/AEs/+DMb9klvhv8AsX+O/wBr/X7Xy7/4m66um6c7DO7StDBj3oewe7muEcf9MRTW4Xsf2Gy2+CT2Nfyq/wDB2R+3jF+y1+wFH+zV4MvfJ8WfGueTSysbbXh0Kz2Nfvx2l3x22G++k0mPuGv6xAofrX+PB/wcG/t4n9vz/gpx458beHr0XnhDwZL/AMIl4aZG3RvY6Y7rJOhHBFxctNMrddjoP4a0c9DX2vun4iUUUVkZBRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQB//0/8AP/ooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigDT0/Tr3V7+DSdMhee4unSKGOMbnd3OAAB1JPAr/AHBf+Cen7L2n/sWfsP8Awt/ZcsURJfBvh6zsr5k6SX7J5l5IP+uly8r/APAq/wApL/g3t/ZWH7W//BW/4Q+CdRt/tGi+G9SPivVeNyC30Mfa41kH9yW4SGFs8fvK/wBjWgmR+MP/AAX2/byH/BPz/gmP4++Jfh68+y+L/FEP/CKeGWV9kqalqqOhmjPZ7W3E1yv+1EoPWv8AG9r+vz/g8G/bsb48fty6N+xz4PvfM8P/AAdsM36o2Ul1zVUSaXp8reRb+RGO6O0q+tfyB0DWwUUUUDCiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigD/9T/AD/6KKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooA/vq/4Mlf2YY2vPjT+2drFp80S2XgvSrnHHz4vdQTP4WRr+3T9q39ovwV+yN+zZ46/ad+IjY0fwLot5q80e7Y0xtoyY4UJ/jmfbEnq7gV/Ah/wRA/4OQP2AP8AgmN+wFov7LfxU8A+NrvxTbarqep6pfaDbWNzZ3s15OTHIDcX1s6MlssMLLsI/d5zzXlv/BeH/g5f+FH/AAUo/ZSg/ZF/ZN8LeJPDeiaxqVte+Jb7xGLaCW5t7FvNgtY4bae6BQziOZ3aVSGiUBTkkBNtT+TP4z/Fnxp8e/i74o+N3xGuTeeIPF+q3mtalN2e7vpXmlYDsN7nA7CvLqKKCgooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKAP//V/wA/+iiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigD//1v8AP/ooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooA//9f/AD/6KKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKAP//Q/wA/+iiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigD//0f8AP/ooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooA//9L/AD/6KKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKAP//T/wA/+iiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigD//1P8AP/ooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooA//9X/AD/6KKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKAP//W/wA/+iiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigD//1/8AP/ooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooA//9D/AD/6KKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKAP//R/wA/+iiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigD//0v8AP/ooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooA//9P/AD/6KKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKAP//U/wA/+iiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigD//1f8AP/ooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooA//9b/AD/6KKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKAP//X/wA/+iiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigD//0P8AP/ooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooA//9H/AD/6KKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKAP//S/wA/+iiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigD//0/8AP/ooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooA//9T/AD/6KKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKAP//Z). Its black field is
-         keyed out at render time by the same lv-key-black
-         filter as every other emblem (inherited from .tw-emblem
-         above), so the feather floats with real transparency
-         and no background of its own, in both themes, exactly
-         like the MetaMask / Coinbase / Trust emblems; the file
-         itself is never altered. Sized by the same equal-scale
-         rule: its measured artwork box (224x291 in the 872x977
-         file) lands its larger dimension at the same 16px. The
-         small translate optically centers the feather in its
-         frame — the same correction the MetaMask emblem
-         carries. */
+         (data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAkACQAAD/4QDqRXhpZgAATU0AKgAAAAgABgESAAMAAAABAAEAAAEaAAUAAAABAAAAVgEbAAUAAAABAAAAXgEoAAMAAAABAAIAAAEyAAIAAAAUAAAAZodpAAQAAAABAAAAegAAAAAAAACQAAAAAQAAAJAAAAABMjAyNjoxMToyNiAwMDo1MDowNwAABZADAAIAAAAUAAAAvJKGAAcAAAASAAAA0KABAAMAAAABAAEAAKACAAQAAAABAAADaKADAAQAAAABAAAD0QAAAAAyMDI2OjExOjI2IDAwOjUwOjA3AEFTQ0lJAAAAU2NyZWVuc2hvdP/tADhQaG90b3Nob3AgMy4wADhCSU0EBAAAAAAAADhCSU0EJQAAAAAAENQdjNmPALIE6YAJmOz4Qn7/wAARCAPRA2gDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9sAQwABAQEBAQECAQECAwICAgMEAwMDAwQGBAQEBAQGBwYGBgYGBgcHBwcHBwcHCAgICAgICQkJCQkLCwsLCwsLCwsL/9sAQwECAgIDAwMFAwMFCwgGCAsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsL/90ABAA3/9oADAMBAAIRAxEAPwD/AD/6KKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKAP//Q/wA/+iiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigD//0f8AP/ooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooA//9L/AD/6KKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKAP//T/wA/+iiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigD//1P8AP/ooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooA//9X/AD/6KKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKAP//W/wA/+iiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigD//1/8AP/ooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooA//9D/AD/6KKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKAP//R/wA/+iiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigD//0v8AP/ooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooA//9P/AD/6KKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKAP//U/wA/+iiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigD//1f8AP/ooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooA//9b/AD/6KKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKAP//X/wA/+iiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigD//0P8AP/ooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooA//9H/AD/6KKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKAP//S/wA/+iiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKAJCu3nGaUHd8uOK+mvg7+x7+0b8eY0vvhz4Yurmwf7t/PttrUgdcSysivj0Tc3tX6N+Af+CKXxQ1PbJ8R/GGm6SpwxSxhkvXx6ZcwDP03D619XlPBeeZklLBYOcovr8K/8ClZGU69OHxM/EoDHO39aTLD7xxX9MXhv/gi5+zvYwIfFPiLXtRlX7xgeC2jb8DFKf8Ax+vYtJ/4JO/sYWChbrRb+9I/573865/79lK+ww/gtxFVXv8Asof4p/8AyKkclTNaMN7n8nwUDmlr+ukf8Euf2GYhs/4Qtnz/ABf2lf8A/wAk1l33/BKr9iK6UrB4YuLUn+KLUro4/wC+5nrtfgXn1rqtR/8AAp//ACByS4gw8ekvw/zP5KOdvHFAjIYCv6hPEH/BG39lvVEZtD1LXtMkP3QtzFMg+oeAk/8Afa18l/ET/giZ4utY3uvhX43tL/byLfU7Z7U49PNiaZWb/gK14+O8IuJsMuaOHU/8E4/k7P7hw4gwUviqcvrofhZjnp+FPTKtgda+iPjh+y78eP2d7tbb4ueH7jT7eRtsV2As1rKfRJoyybu+wkMO4r52QhT65r88xeDr4Ws6GJpuE1upKz+5nsRqRnHmg7oioooriKCiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigD/9P/AD/6KKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKAJAOMr1pAWb3oDDoeleq/Cb4RePvjf43tPh98N9Oe/wBSu+iqcLGg6yO3RUXux+nUgV1UKNStONKirzeiS3YJHMeDvB3ijx94ksvCHgywl1LUtQlEVvbwjc8jkdh7dSegHJ4r+lL9jj/gmF8N/hBplt40+Olpb+JfFMihvssoEljZH0VD8ssg/id1Kg/cXjcffv2Ov2Jfh9+yh4ZFxHs1XxXexgX2psn8PUxQA/ciB/4E55P8Kj7eDbDjdzX9N8BeF1HARWOzeKniOkN4w/8Akpfgun8x2LByteRLFHHDGsMIVERdqqvCqFqRcqKrrJt4apgcc5r9pTuebWwZIsn405slcg1HT/u8qauL6M8qthCQnHTml3buetRqQO9PAB6Nj9avnPKrYPqP3tTQSDTd606rUmeRXwSZjeKPDHhrxroF34U8YWUOo6bfxmOeC4QNHIp7EH/K1/Ih+3d+yjffso/GaTQNPLzeHNXVrvR7hxlvJBAaJ27vETtPqCrfxYH9hI55Vq/Oj/gqB8Fofi3+ytqmtWsG/VfCDf2tbEDnyY+LkbvTycuR3ZBX5p4pcLUc2yipiIR/2iinOL62jrKPzW3nY68kr1MNiVD7Mj+SWiiiv4zPvAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooA//9T/AD/6KKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAlZsZ55pAST6ZoIJOOuK+gP2eP2ePiL+0x8Q7b4dfDm28yaT57i4fiC1gH3pZWz8qjsOrHAGScV1YfD1cTVjQoR5py0SRdOm5NRitTM+BXwH+In7RPj62+HXw1tPtF3Nh5pnyILaEHBllbB2oM+5J4ALECv6x/2V/2UPhv+yn4JHhvwlF9q1O5w2panImJbqQen9yJf4EHA/i3EknvP2aP2V/h3+yz8PI/A/gSHzLmTEmoahKB593Nj7zZ6IOiIOEHqxLH3qa04zmv6n8PuAqGTU44zFJTxL69If3Y/wB7+aX/AG6tPi+xwWS+whzVPi/9JMjIxml8zZVl7d4x1quVK/er9TTsVWwpIso9akJU8rVQtjtUittq+c8yrhCcsWp6tt5zuqEMzDB6VID8uQa0TseVWwZNQrMneq6SelTb1qlM8qtgyxvWgAr92oaEZl+9WsX0Z5VbCE29azdd0bT/ABJod94b1iLzrTUIJbedG/iikQo4/EGtDzP8/wCRUjEkdOap8so8sjya+CP4OPGXhm98GeLtU8Ian/x86Xdz2kv+/AxQ/qK5hm3V9cft4+GV8J/tffEHS04EmrzXY/7fMXH/ALUr5IwNma/z8zPCfVsZXwv8k5R+6TR9hCV4pjKKKK84oKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigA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AooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooA//0P8AP/ooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigC7Icgb/AMK+tv2Kv2QPiR+218dNO+DHw9QwRyfv9S1BkLxWFkhG+ZxkZ6hUXI3uyrkZyPCvhZ8MvG3xm+IWk/C34aabLq2ua7cpa2VrB96SRx74AA6sx4VQSSACa/0N/wDgnX+wT4I/YL+Bdt4C0xYrzxPqgjufEGqqMm4usf6pGPzeRDuZIx9XK5c19Fw5kcsfXvL+HH4v8j7bg3hSecYu9R8tCHxS7/3V/WiPcvgP8BPh1+zn8JNH+DfwutPsmkaND5aFuZZpTzJLKf4pJHy7n1Py7V2rXqUsHBUjrXXTW64C9qoT22fmr9yockIRhCPLGJ/TlPDUqdONKlHljH4TjZLffWbLZhOK7Ka19qz5rfP3q7oVTKpROLmt9tZ8lv8AersprZWGazZrWumNRnHUw5x72h/h718dftpftZfD39jH4MXvxS8bYur18waVpyviS+u2HCDH3UXrK+35E/vMwU/Tfxi+KPgH4F/DXV/ix8UL4adomjW5nuJm5bn5VRB/G7thEQcszACv4D/24f2yfiF+2v8AGm6+JXixmttLtS1vo2l7sx2Nnn5V9GkfhpH/AIm6YUKo+Y4r4oWV4bkpfx57f3f7z/Tu/wDt4+D4y4ghlVH2dP8AjT+H+7/e/r4jxP45fGz4gftE/EfVfiz8T7032sarLvkPRI1HCxxr/BGi4VF9PU5NeNlASAo4oRix579q/YP/AIJSf8E57v8AbA8e/wDCyPiTbyQfD3w9Ov2pzlP7SuRyLWNgR8o+UzEHIUgDBcMPw7BYPEZji40aes5vf82z8KwmExGYYmNGmuacv6uz6Y/4JEf8E3D40ubL9q346WGdHtnEvh/TZx/x9TKcC6kB48lT/qw332+b7ijf/RT8cLfy/gt4xb/qCX//AKIevdrXRrDSrC30nTLdLa2tkEUEUSBEiiQYCIF4UAfKqj7teU/HW2A+CfjP/sCaj/6TvX9I5LktDKMueHofFyy5pfzS/r4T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AFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAf/S/wA/+iiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACv6JP+DX39kOP9qz/grR4M1zWbb7Tofwtt5/Gl9uHy+dYFI7Hn++t7NDKB3EZ+o/nbr/AEs/+DMb9klvhv8AsX+O/wBr/X7Xy7/4m66um6c7DO7StDBj3oewe7muEcf9MRTW4Xsf2Gy2+CT2Nfyq/wDB2R+3jF+y1+wFH+zV4MvfJ8WfGueTSysbbXh0Kz2Nfvx2l3x22G++k0mPuGv6xAofrX+PB/wcG/t4n9vz/gpx458beHr0XnhDwZL/AMIl4aZG3RvY6Y7rJOhHBFxctNMrddjoP4a0c9DX2vun4iUUUVkZBRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQB//0/8AP/ooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigDT0/Tr3V7+DSdMhee4unSKGOMbnd3OAAB1JPAr/AHBf+Cen7L2n/sWfsP8Awt/ZcsURJfBvh6zsr5k6SX7J5l5IP+uly8r/APAq/wApL/g3t/ZWH7W//BW/4Q+CdRt/tGi+G9SPivVeNyC30Mfa41kH9yW4SGFs8fvK/wBjWgmR+MP/AAX2/byH/BPz/gmP4++Jfh68+y+L/FEP/CKeGWV9kqalqqOhmjPZ7W3E1yv+1EoPWv8AG9r+vz/g8G/bsb48fty6N+xz4PvfM8P/AAdsM36o2Ul1zVUSaXp8reRb+RGO6O0q+tfyB0DWwUUUUDCiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigD/9T/AD/6KKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooA/vq/4Mlf2YY2vPjT+2drFp80S2XgvSrnHHz4vdQTP4WRr+3T9q39ovwV+yN+zZ46/ad+IjY0fwLot5q80e7Y0xtoyY4UJ/jmfbEnq7gV/Ah/wRA/4OQP2AP8AgmN+wFov7LfxU8A+NrvxTbarqep6pfaDbWNzZ3s15OTHIDcX1s6MlssMLLsI/d5zzXlv/BeH/g5f+FH/AAUo/ZSg/ZF/ZN8LeJPDeiaxqVte+Jb7xGLaCW5t7FvNgtY4bae6BQziOZ3aVSGiUBTkkBNtT+TP4z/Fnxp8e/i74o+N3xGuTeeIPF+q3mtalN2e7vpXmlYDsN7nA7CvLqKKCgooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKAP//V/wA/+iiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigD//1v8AP/ooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooA//9f/AD/6KKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKAP//Q/wA/+iiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigD//0f8AP/ooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooA//9L/AD/6KKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKAP//T/wA/+iiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigD//1P8AP/ooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooA//9X/AD/6KKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKAP//W/wA/+iiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigD//1/8AP/ooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooA//9D/AD/6KKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKAP//R/wA/+iiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigD//0v8AP/ooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooA//9P/AD/6KKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKAP//U/wA/+iiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigD//1f8AP/ooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooA//9b/AD/6KKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKAP//X/wA/+iiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigD//0P8AP/ooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooA//9H/AD/6KKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKAP//S/wA/+iiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigD//0/8AP/ooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooA//9T/AD/6KKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKAP//Z). It floats by the
+         same render-time treatment as every other emblem
+         (inherited from .tw-emblem above — the screen blend
+         on the dark sheet, lv-key-black keying in light
+         viewing), with no background of its own in either
+         theme; the file itself is never altered. Sized by
+         the same equal-glyph-height rule: its measured glyph
+         box (224x291 in the 872x977 file) stands at the same
+         16px glyph height, so the image renders 53.7px tall
+         and its field overflows the ring invisibly. The small
+         translate centers the glyph in its frame — the same
+         correction the MetaMask emblem carries. */
       .tw-emblem--walletconnect {
-        width: 47.9px;
-        transform: translate(-0.8px, 1.6px);
+        height: 53.7px;
+        aspect-ratio: 872 / 977;
+        transform: translate(-0.7px, 1.6px);
       }
 
       /* Provider logo badges for the sign-in options that have no
@@ -2627,6 +2702,46 @@
         color: var(--ink-faint) !important;
       }
 
+      /* Full record — the standing option below the two editions
+         shown inline in Market News: one tap target leading to
+         the Treasury, which keeps the full record of the market
+         mark and assets. Every edition older than the two newest
+         sits under this option, in the archive below it, and is
+         not shown inline. */
+      .mtm-full-record {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-top: 16px;
+        background: var(--field);
+        border: 1px solid var(--sheet-line);
+        border-radius: 14px;
+        padding: 14px 16px;
+        color: var(--ink);
+        text-decoration: none;
+      }
+      .mtm-full-record-main { flex: 1; min-width: 0; }
+      .mtm-full-record-main strong { display: block; font-size: 15px; }
+      .mtm-full-record-main span {
+        display: block;
+        margin-top: 2px;
+        font-size: 13.5px;
+        line-height: 1.5;
+        color: var(--ink-dim);
+      }
+      .mtm-full-record:hover .mtm-full-record-main strong {
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+      .mtm-full-record-arrow {
+        flex: none;
+        color: var(--connect);
+        font-size: 17px;
+        font-weight: 700;
+      }
+      .mtm-archive[hidden] { display: none; }
+
       /* Bottom nav: Home / Explore / Concierge / Money / Unwind.
          All tabs sit flush in the bar at the same height — the
          Concierge tab is a normal tab like the others (no raised,
@@ -3558,10 +3673,13 @@
          transparent at 240/255, fully opaque by 219/255). Every
          other pixel — each mark's own dark tones, facets, and
          glow — renders at full strength, exactly as supplied.
-         The image files themselves are never altered. The
-         white key here is the fallback for the footer Mastercard
-         mark, which is keyed in-page at render time (see the
-         FOOTER MARK KEYING script) across this same ramp. -->
+         The image files themselves are never altered. The black
+         key is the brand marks' float in light viewing (on the
+         dark surfaces they float by the screen blend instead —
+         see the brand row and Connect emblem CSS); the white
+         key is the fallback for the footer Mastercard mark,
+         which is keyed in-page at render time (see the FOOTER
+         MARK KEYING script) across this same ramp. -->
     <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
       <defs>
         <filter id="lv-key-white" color-interpolation-filters="sRGB">
@@ -4119,13 +4237,13 @@
                  evenings.</p>
 
               <!-- MPM-VAB Mark to Market — weekly public report.
-                   The leading edition is dated Sunday, November 29,
-                   2026, and names Sunday, December 6, 2026 as the
+                   The leading edition is dated Sunday, December 6,
+                   2026, and names Sunday, December 13, 2026 as the
                    next edition. Its CBB3 bond-mark figures are from
-                   the bond-cycle daily table for November 29, 2026,
+                   the bond-cycle daily table for December 6, 2026,
                    and its bonded base, coverage, floor, validators,
                    and flows are from the verified Treasury record for
-                   2026-11-29 (daily operation). The written facility
+                   2026-12-06 (daily operation). The written facility
                    mark — NAV 1340, blended 1402.18 — is shown
                    alongside for reference only, in its own block; the
                    market view never replaces or re-states it.
@@ -4134,16 +4252,22 @@
                    view: a stated value maintained by lookup for
                    updates (not wired into the daily floor record and
                    not a Treasury-record value), labeled as stated by
-                   lookup with its close date. This edition: $95.44
-                   per barrel, the Friday, November 27, 2026 close,
-                   as reported November 29, 2026.
-                   Earlier editions are archived below, newest first. -->
+                   lookup with its close date. This edition: $91.63
+                   per barrel, the Friday, December 4, 2026 close,
+                   down $1.31 from Thursday's $92.94 close, as
+                   reported December 6, 2026.
+                   Only the two newest editions show inline, newest
+                   first — the current week's edition and last
+                   week's. Every older edition sits under the Full
+                   record option below them, which leads to the
+                   Treasury; the Treasury keeps the full record of
+                   the market mark and assets. -->
               <p class="feed-filter-note" id="feed-filter-note" hidden></p>
 
               <article class="mtm-report" aria-label="MPM-VAB Mark to Market weekly report" data-platforms="opensea">
                 <div class="mtm-head">
                   <span class="mtm-kicker">MPM-VAB · Mark to Market · Weekly</span>
-                  <span class="mtm-date" id="mtm-date">Sunday, November 29, 2026</span>
+                  <span class="mtm-date" id="mtm-date">Sunday, December 6, 2026</span>
                 </div>
                 <h4>MPM-VAB Mark to Market</h4>
                 <p>The Treasury / MPM-VAB position at its market
@@ -4152,12 +4276,66 @@
 
                 <p class="mtm-sec">At market</p>
                 <div class="stat-list">
-                  <div class="stat" data-platforms="opensea"><span>CBB3 bond mark, per MWh</span><strong id="mtm-per-mwh">$12,343.39</strong></div>
-                  <div class="stat" data-platforms="opensea"><span>Accrued this cycle, per MWh</span><strong id="mtm-accrued">$135.64</strong></div>
-                  <div class="stat" data-platforms="opensea"><span>Bond cycle</span><strong id="mtm-cycle">Cycle 4 · Day 40 of 90</strong></div>
+                  <div class="stat" data-platforms="opensea"><span>CBB3 bond mark, per MWh</span><strong id="mtm-per-mwh">$12,367.13</strong></div>
+                  <div class="stat" data-platforms="opensea"><span>Accrued this cycle, per MWh</span><strong id="mtm-accrued">$159.38</strong></div>
+                  <div class="stat" data-platforms="opensea"><span>Bond cycle</span><strong id="mtm-cycle">Cycle 4 · Day 47 of 90</strong></div>
+                  <div class="stat" data-platforms="opensea"><span>Cycle-start base, per MWh</span><strong>$12,207.75</strong></div>
+                  <div class="stat" data-platforms="opensea"><span>CBB3, per UTXO</span><strong>$123,671.29</strong></div>
+                  <div class="stat" data-platforms="opensea"><span>Bond depth (10B MWh)</span><strong id="mtm-depth">$123,671,300,000,000.00</strong></div>
+                  <div class="stat" data-platforms="opensea"><span>Bonded base</span><strong>$120,789,231,476,966.06</strong></div>
+                  <div class="stat" data-platforms="opensea"><span>Coverage ratio</span><strong>195.5×</strong></div>
+                  <div class="stat" data-platforms="opensea"><span>Floor strength</span><strong>1.955</strong></div>
+                  <div class="stat" data-platforms="opensea"><span>Active validators</span><strong>20,000 of 20,100</strong></div>
+                  <div class="stat" data-platforms="opensea"><span>Cycles completed</span><strong>4</strong></div>
+                  <div class="stat" data-platforms="opensea"><span>Daily move</span><strong>0</strong></div>
+                  <div class="stat" data-platforms="opensea"><span>S&amp;P 500 return</span><strong>0.005</strong></div>
+                  <div class="stat" data-platforms="opensea"><span>Brent crude, per barrel — stated by lookup, December 4, 2026 close</span><strong>$91.63</strong></div>
+                  <div class="stat" data-platforms="opensea"><span>Recorded flows</span><strong>MUSDV -1 · MUSDV -100</strong></div>
+                  <div class="stat" data-platforms="opensea"><span>Next rollover</span><strong class="stat-val--wrap">January 18, 2027 · $12,512.94 per MWh</strong></div>
+                </div>
+                <p class="mtm-note">CBB3 is carried at the bond mark
+                   for December 6, 2026, from the bond-cycle daily
+                   table (Cycle 4, day 47 of 90). Bonded base,
+                   coverage, floor strength, validators, and flows are
+                   from the verified Treasury record for December 6,
+                   2026. Brent crude is a stated value maintained by
+                   lookup, not a Treasury-record value: $91.63 per
+                   barrel, the Friday, December 4, 2026 close, down
+                   $1.31 from Thursday's $92.94 close, as reported
+                   December 6, 2026. Next edition:
+                   <span id="mtm-next">Sunday, December 13, 2026</span>.</p>
+
+                <div class="mtm-facility" data-platforms="none">
+                  <p class="mtm-sec">Facility mark — for reference</p>
+                  <div class="stat-list">
+                    <div class="stat"><span>NAV</span><strong>1340</strong></div>
+                    <div class="stat"><span>Blended NAV — Middleton Overlay</span><strong>1402.18</strong></div>
+                  </div>
+                  <p class="mtm-note">Published as written, for
+                     reference — the market view above does not replace
+                     or re-state it.</p>
+                </div>
+              </article>
+
+              <!-- Archived edition: Sunday, November 29, 2026. -->
+              <article class="mtm-report" aria-label="MPM-VAB Mark to Market weekly report — archived edition, Sunday, November 29, 2026" data-platforms="opensea">
+                <div class="mtm-head">
+                  <span class="mtm-kicker">MPM-VAB · Mark to Market · Weekly</span>
+                  <span class="mtm-date">Sunday, November 29, 2026</span>
+                </div>
+                <h4>MPM-VAB Mark to Market</h4>
+                <p>The Treasury / MPM-VAB position at its market
+                   marks for the week just closed — CBB3 at the bond
+                   mark, with coverage and floor at market.</p>
+
+                <p class="mtm-sec">At market</p>
+                <div class="stat-list">
+                  <div class="stat" data-platforms="opensea"><span>CBB3 bond mark, per MWh</span><strong>$12,343.39</strong></div>
+                  <div class="stat" data-platforms="opensea"><span>Accrued this cycle, per MWh</span><strong>$135.64</strong></div>
+                  <div class="stat" data-platforms="opensea"><span>Bond cycle</span><strong>Cycle 4 · Day 40 of 90</strong></div>
                   <div class="stat" data-platforms="opensea"><span>Cycle-start base, per MWh</span><strong>$12,207.75</strong></div>
                   <div class="stat" data-platforms="opensea"><span>CBB3, per UTXO</span><strong>$123,433.92</strong></div>
-                  <div class="stat" data-platforms="opensea"><span>Bond depth (10B MWh)</span><strong id="mtm-depth">$123,433,900,000,000.00</strong></div>
+                  <div class="stat" data-platforms="opensea"><span>Bond depth (10B MWh)</span><strong>$123,433,900,000,000.00</strong></div>
                   <div class="stat" data-platforms="opensea"><span>Bonded base</span><strong>$120,560,676,352,239.28</strong></div>
                   <div class="stat" data-platforms="opensea"><span>Coverage ratio</span><strong>195.5×</strong></div>
                   <div class="stat" data-platforms="opensea"><span>Floor strength</span><strong>1.955</strong></div>
@@ -4178,7 +4356,7 @@
                    lookup, not a Treasury-record value: $95.44 per
                    barrel, the Friday, November 27, 2026 close, as
                    reported November 29, 2026. Next edition:
-                   <span id="mtm-next">Sunday, December 6, 2026</span>.</p>
+                   <span>Sunday, December 6, 2026</span>.</p>
 
                 <div class="mtm-facility" data-platforms="none">
                   <p class="mtm-sec">Facility mark — for reference</p>
@@ -4192,57 +4370,73 @@
                 </div>
               </article>
 
-              <!-- Archived edition: Sunday, November 22, 2026. -->
-              <article class="mtm-report" aria-label="MPM-VAB Mark to Market weekly report — archived edition, Sunday, November 22, 2026" data-platforms="opensea">
-                <div class="mtm-head">
-                  <span class="mtm-kicker">MPM-VAB · Mark to Market · Weekly</span>
-                  <span class="mtm-date">Sunday, November 22, 2026</span>
-                </div>
-                <h4>MPM-VAB Mark to Market</h4>
-                <p>The Treasury / MPM-VAB position at its market
-                   marks for the week just closed — CBB3 at the bond
-                   mark, with coverage and floor at market.</p>
-
-                <p class="mtm-sec">At market</p>
-                <div class="stat-list">
-                  <div class="stat" data-platforms="opensea"><span>CBB3 bond mark, per MWh</span><strong>$12,319.65</strong></div>
-                  <div class="stat" data-platforms="opensea"><span>Accrued this cycle, per MWh</span><strong>$111.90</strong></div>
-                  <div class="stat" data-platforms="opensea"><span>Bond cycle</span><strong>Cycle 4 · Day 33 of 90</strong></div>
-                  <div class="stat" data-platforms="opensea"><span>Cycle-start base, per MWh</span><strong>$12,207.75</strong></div>
-                  <div class="stat" data-platforms="opensea"><span>CBB3, per UTXO</span><strong>$123,196.54</strong></div>
-                  <div class="stat" data-platforms="opensea"><span>Bond depth (10B MWh)</span><strong>$123,196,500,000,000.00</strong></div>
-                  <div class="stat" data-platforms="opensea"><span>Bonded base</span><strong>$120,332,553,695,244.90</strong></div>
-                  <div class="stat" data-platforms="opensea"><span>Coverage ratio</span><strong>195.5×</strong></div>
-                  <div class="stat" data-platforms="opensea"><span>Floor strength</span><strong>1.955</strong></div>
-                  <div class="stat" data-platforms="opensea"><span>Active validators</span><strong>20,000 of 20,100</strong></div>
-                  <div class="stat" data-platforms="opensea"><span>Cycles completed</span><strong>4</strong></div>
-                  <div class="stat" data-platforms="opensea"><span>Operating since</span><strong>October 25, 2025</strong></div>
-                  <div class="stat" data-platforms="opensea"><span>Daily move</span><strong>0</strong></div>
-                  <div class="stat" data-platforms="opensea"><span>Methodology</span><strong>Beta 0.54 · Alpha 7.9</strong></div>
-                  <div class="stat" data-platforms="opensea"><span>S&amp;P 500 return</span><strong>0.005</strong></div>
-                  <div class="stat" data-platforms="opensea"><span>Recorded flows</span><strong>MUSDV -1 · MUSDV -100</strong></div>
-                  <div class="stat" data-platforms="opensea"><span>Next rollover</span><strong class="stat-val--wrap">January 18, 2027 · $12,512.94 per MWh</strong></div>
-                </div>
-                <p class="mtm-note">CBB3 is carried at the bond mark
-                   for November 22, 2026, from the bond-cycle daily
-                   table (Cycle 4, day 33 of 90). Bonded base,
-                   coverage, floor strength, validators, and flows are
-                   from the verified Treasury record for November 22,
-                   2026. No Brent price is recorded
-                   in today's Treasury record. Next edition:
-                   <span>Sunday, November 29, 2026</span>.</p>
-
-                <div class="mtm-facility" data-platforms="none">
-                  <p class="mtm-sec">Facility mark — for reference</p>
-                  <div class="stat-list">
-                    <div class="stat"><span>NAV</span><strong>1340</strong></div>
-                    <div class="stat"><span>Blended NAV — Middleton Overlay</span><strong>1402.18</strong></div>
+              <!-- Full record — the standing option below the two
+                   editions shown inline above. Every edition older
+                   than the two newest sits under this option, in
+                   the archive below it; the option itself leads to
+                   the Treasury, which keeps the full record of the
+                   market mark and assets. -->
+              <a class="mtm-full-record" href="https://otfz.site/treasury/"
+                 target="_blank" rel="noopener noreferrer">
+                <span class="mtm-full-record-main">
+                  <strong>Full record</strong>
+                  <span>Every earlier edition — the Treasury keeps the full record of the market mark and assets.</span>
+                </span>
+                <span class="mtm-full-record-arrow" aria-hidden="true">→</span>
+              </a>
+              <div class="mtm-archive" id="mtm-archive" hidden>
+                <!-- Archived edition: Sunday, November 22, 2026. -->
+                <article class="mtm-report" aria-label="MPM-VAB Mark to Market weekly report — archived edition, Sunday, November 22, 2026" data-platforms="opensea">
+                  <div class="mtm-head">
+                    <span class="mtm-kicker">MPM-VAB · Mark to Market · Weekly</span>
+                    <span class="mtm-date">Sunday, November 22, 2026</span>
                   </div>
-                  <p class="mtm-note">Published as written, for
-                     reference — the market view above does not replace
-                     or re-state it.</p>
-                </div>
-              </article>
+                  <h4>MPM-VAB Mark to Market</h4>
+                  <p>The Treasury / MPM-VAB position at its market
+                     marks for the week just closed — CBB3 at the bond
+                     mark, with coverage and floor at market.</p>
+
+                  <p class="mtm-sec">At market</p>
+                  <div class="stat-list">
+                    <div class="stat" data-platforms="opensea"><span>CBB3 bond mark, per MWh</span><strong>$12,319.65</strong></div>
+                    <div class="stat" data-platforms="opensea"><span>Accrued this cycle, per MWh</span><strong>$111.90</strong></div>
+                    <div class="stat" data-platforms="opensea"><span>Bond cycle</span><strong>Cycle 4 · Day 33 of 90</strong></div>
+                    <div class="stat" data-platforms="opensea"><span>Cycle-start base, per MWh</span><strong>$12,207.75</strong></div>
+                    <div class="stat" data-platforms="opensea"><span>CBB3, per UTXO</span><strong>$123,196.54</strong></div>
+                    <div class="stat" data-platforms="opensea"><span>Bond depth (10B MWh)</span><strong>$123,196,500,000,000.00</strong></div>
+                    <div class="stat" data-platforms="opensea"><span>Bonded base</span><strong>$120,332,553,695,244.90</strong></div>
+                    <div class="stat" data-platforms="opensea"><span>Coverage ratio</span><strong>195.5×</strong></div>
+                    <div class="stat" data-platforms="opensea"><span>Floor strength</span><strong>1.955</strong></div>
+                    <div class="stat" data-platforms="opensea"><span>Active validators</span><strong>20,000 of 20,100</strong></div>
+                    <div class="stat" data-platforms="opensea"><span>Cycles completed</span><strong>4</strong></div>
+                    <div class="stat" data-platforms="opensea"><span>Operating since</span><strong>October 25, 2025</strong></div>
+                    <div class="stat" data-platforms="opensea"><span>Daily move</span><strong>0</strong></div>
+                    <div class="stat" data-platforms="opensea"><span>Methodology</span><strong>Beta 0.54 · Alpha 7.9</strong></div>
+                    <div class="stat" data-platforms="opensea"><span>S&amp;P 500 return</span><strong>0.005</strong></div>
+                    <div class="stat" data-platforms="opensea"><span>Recorded flows</span><strong>MUSDV -1 · MUSDV -100</strong></div>
+                    <div class="stat" data-platforms="opensea"><span>Next rollover</span><strong class="stat-val--wrap">January 18, 2027 · $12,512.94 per MWh</strong></div>
+                  </div>
+                  <p class="mtm-note">CBB3 is carried at the bond mark
+                     for November 22, 2026, from the bond-cycle daily
+                     table (Cycle 4, day 33 of 90). Bonded base,
+                     coverage, floor strength, validators, and flows are
+                     from the verified Treasury record for November 22,
+                     2026. No Brent price is recorded
+                     in today's Treasury record. Next edition:
+                     <span>Sunday, November 29, 2026</span>.</p>
+
+                  <div class="mtm-facility" data-platforms="none">
+                    <p class="mtm-sec">Facility mark — for reference</p>
+                    <div class="stat-list">
+                      <div class="stat"><span>NAV</span><strong>1340</strong></div>
+                      <div class="stat"><span>Blended NAV — Middleton Overlay</span><strong>1402.18</strong></div>
+                    </div>
+                    <p class="mtm-note">Published as written, for
+                       reference — the market view above does not replace
+                       or re-state it.</p>
+                  </div>
+                </article>
+              </div>
 
               <div class="news-list">
                 <p class="feed-filter-note" id="feed-empty-note" hidden></p>
@@ -5677,7 +5871,7 @@
             <span>Master Accounting Platform — accounting and the Secure Connect entry.</span>
             <em>Enter →</em>
           </a>
-          <a class="door" href="platforms.html#outthefreezer">
+          <a class="door" href="platforms.html#otfz">
             <strong>OUTTHEFREEZER</strong>
             <span>Offerings and the OTC investment universe, including YANDEX.</span>
             <em>Enter →</em>
@@ -6856,25 +7050,25 @@
         document.getElementById('notif-rollover').textContent =
           fmtDate(bond.nextStart) + ', at ' + fmtMoney(bond.nextBase) + ' per MWh';
         /* The weekly MPM-VAB Mark to Market report in Market News:
-           the leading edition shown is the fixed Sunday, November
-           29, 2026 edition (the November 22, 2026 edition is
+           the leading edition shown is the fixed Sunday, December
+           6, 2026 edition (the November 29, 2026 edition is
            archived below it as static text). Its bond figures are
-           the November 29, 2026 marks from the bond-cycle daily
-           table (Cycle 4, day 40: $12,343.39 per MWh, $135.64
+           the December 6, 2026 marks from the bond-cycle daily
+           table (Cycle 4, day 47: $12,367.13 per MWh, $159.38
            accrued, cycle-start base $12,207.75), and its date and
            next-edition date are fixed to that edition, so the
            editions do not roll forward with the live bond clock
            used elsewhere on the page. */
-        document.getElementById('mtm-per-mwh').textContent = '$12,343.39';
-        document.getElementById('mtm-accrued').textContent = '$135.64';
+        document.getElementById('mtm-per-mwh').textContent = '$12,367.13';
+        document.getElementById('mtm-accrued').textContent = '$159.38';
         document.getElementById('mtm-cycle').textContent =
-          'Cycle 4 · Day 40 of 90';
+          'Cycle 4 · Day 47 of 90';
         document.getElementById('mtm-depth').textContent =
-          '$123,433,900,000,000.00';
+          '$123,671,300,000,000.00';
         document.getElementById('mtm-date').textContent =
-          'Sunday, November 29, 2026';
-        document.getElementById('mtm-next').textContent =
           'Sunday, December 6, 2026';
+        document.getElementById('mtm-next').textContent =
+          'Sunday, December 13, 2026';
 
         /* Bonus offer: $5 MUSDV on a purchase of $20 MUSDV or more */
         var buyAmount = document.getElementById('buy-amount');
@@ -10632,8 +10826,9 @@
          as the lv-key-white filter (fully transparent at an
          average channel of 240/255, fully opaque by 219/255),
          computed per pixel on a canvas and swapped in as the
-         image source. The black-field marks keep the lv-key-black
-         SVG filter. If keying cannot run, the lv-key-white filter
+         image source. The black-field marks float by the screen
+         blend on the dark field and by the lv-key-black SVG
+         filter in light viewing. If keying cannot run, the lv-key-white filter
          on the image remains as the fallback.
          ============================================================ */
       (function () {
@@ -10672,6 +10867,35 @@
         }
         if (img.complete && img.naturalWidth) key();
         else img.addEventListener('load', key);
+      })();
+    </script>
+
+    <script>
+      /* ============================================================
+         MARK TO MARKET — TWO EDITIONS IN MARKET NEWS.
+         Market News shows exactly two MPM-VAB Mark to Market
+         editions inline, by position: the current week's edition
+         first, and last week's edition below it. Every older
+         edition sits under the Full record option, in the
+         archive below it — the Full record option leads to the
+         Treasury, which keeps the full record of the market
+         mark and assets. When a new weekly edition is added at
+         the top of the list, it leads, the edition that was
+         current becomes last week's, and the edition that was
+         last week's moves under the Full record option on its
+         own: the rule holds by position, not by date. This runs
+         before the brand filter below, so archived editions
+         keep their places in its data-platforms lists.
+         ============================================================ */
+      (function () {
+        var section = document.getElementById('market-news');
+        var archive = document.getElementById('mtm-archive');
+        if (!section || !archive) return;
+        var editions = section.querySelectorAll(
+          ':scope > article.mtm-report');
+        Array.prototype.forEach.call(editions, function (ed, i) {
+          if (i >= 2) archive.appendChild(ed);
+        });
       })();
     </script>
 
