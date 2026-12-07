@@ -1135,23 +1135,76 @@
         color: var(--ink-faint);
       }
       .home-foot p { margin: 0; }
-      /* Footer credit: "Powered by" with the ThirdWeb icon mark. */
+      /* Footer brand stack: "LuxeVault by OTFZ", the Nova Spire
+         Data & Insights facet mark centered on screen between
+         the two names, then "MKMANAGEMENT" — all above the
+         affiliate logo row. The mark is Nova Spire's own (hex
+         gradients #f213a4 → #7b3fe4), shown as Nova Spire's,
+         not as any other company's icon. The stack centers on
+         the mark's glyph optical center, not its SVG box: the
+         glyph's ink spans x 3–29 of the 32-unit viewBox
+         (box center 16), but the right facet renders at full
+         opacity against the left facet's 0.55, so the glyph's
+         measured optical center — rasterized from the exact
+         paths, gradients, and opacities: luminance-weighted
+         centroid x = 17.10, mean-channel centroid x = 17.16 —
+         sits right of the box center. The mark is shifted
+         left by that offset, (17.1 − 16) ÷ 32 × 30px ≈ 1.1px
+         at the 30px render size, so its optical center, and
+         not the box edge, lands on the same center axis as
+         the two text lines. */
+      .foot-brand {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 7px;
+      }
+      .foot-brand p { margin: 0; }
+      .foot-brand .nova-mark {
+        width: 30px;
+        height: 30px;
+        display: block;
+        transform: translateX(-1.1px);
+      }
+      /* Footer credit: "Powered by" with thirdweb's official
+         logo and word mark from the thirdweb Brand Kit
+         (thirdweb.com/brand-kit) — the kit's own lockup file,
+         so the wordmark carries the kit's letterforms rather
+         than hand-set text. The kit's white-wordmark lockup
+         serves dark viewing; its black-wordmark lockup serves
+         light viewing. Both files are the kit downloads with
+         only their transparent padding trimmed. The kit files
+         carry a solid field behind the lockup (black behind
+         the white wordmark, off-white behind the black one);
+         the FOOTER MARK KEYING script below keys that field
+         to real transparency at render time, on the same
+         ramps as the footer brand row, so the lockup floats
+         with no box of its own, per the logo rule. The gap
+         between "Powered by" and the lockup equals the
+         lockup's own internal gap: inside the kit file the
+         gradient icon ends at column 112 and the wordmark
+         begins at column 133 — a 20px gap at the file's
+         70px height, which is 4.86px at this 17px render
+         height. */
       .powered-by {
         margin-top: 10px;
         display: flex;
         align-items: center;
         justify-content: center;
-        gap: 7px;
+        gap: 4.86px;
         font-size: 12.5px;
         font-weight: 600;
         color: var(--ink-dim);
       }
-      .powered-by svg { width: 19px; height: 19px; display: block; flex: none; }
-      .powered-by .tw-name {
-        font-weight: 800;
-        color: var(--ink);
-        letter-spacing: -0.01em;
+      .powered-by .tw-lockup {
+        height: 17px;
+        width: auto;
+        display: block;
+        flex: none;
       }
+      .powered-by .tw-lockup--on-light { display: none; }
+      :root[data-theme="light"] .powered-by .tw-lockup--on-dark { display: none; }
+      :root[data-theme="light"] .powered-by .tw-lockup--on-light { display: block; }
 
       /* ---------- Footer brand row — platform filter ----------
          The marks of the platforms LuxeVault actually uses, each
@@ -1167,21 +1220,26 @@
          never converted, cropped, or recolored. Each emblem
          floats with no background of its own, by render-time
          treatment only — the sizing and float standard the
-         Connect sheets carry. The black-field marks float by
-         the screen blend: black screened over the dark field
-         returns the field color, so the field disappears and
-         each mark's own colors and dark tones stand at full
-         strength. In light viewing the row sits on the pale
-         field, where a blend would wash the marks out to the
-         field color, so there the same marks key their black
-         field to real transparency instead (the lv-key-black
-         filter) — the same float, no box of their own, in the
-         light theme too. The white-field Mastercard mark,
-         whose field no blend can float, keys its white field
-         to real transparency in both themes — in-page on a
-         canvas across the lv-key-white ramp (the lv-key-white
-         filter below is its fallback). No backdrop, chip, or
-         plate sits behind any mark. All six
+         Connect sheets carry. Every mark in the row is keyed
+         to real transparency in the page at render time, in
+         both themes (see the FOOTER MARK KEYING script): the
+         five black-field marks across the lv-key-black ramp,
+         the white-field Mastercard mark across the
+         lv-key-white ramp, each computed per pixel on a
+         canvas and swapped in as the image source, so each
+         mark's own colors and dark tones stand at full
+         strength and nothing of its field remains. Keying
+         carries the float because the screen blend cannot be
+         trusted inside these buttons: a button's own opacity
+         (0.82 at rest) makes it an isolated group, so a
+         blended mark meets only the button's transparent
+         inside and its field renders as a solid box — the
+         tallest boxes stood over the "Powered by thirdweb"
+         line below the row. The blend (dark viewing) and the
+         lv-key filters (light viewing, and Mastercard's
+         white key) stay in the CSS below as the fallback for
+         any mark whose keying cannot run. No backdrop, chip,
+         or plate sits behind any mark. All six
          marks stay in a single row: the row never wraps and the
          buttons share its width equally, narrowing together on
          small screens rather than spilling a mark onto a
@@ -1233,12 +1291,13 @@
         max-width: none;
         mix-blend-mode: screen;
       }
-      /* Light viewing: the row sits on the pale field, where
-         the screen blend would wash every mark out to the
-         field color, so the black-field marks key their field
-         to real transparency (lv-key-black) instead — the
-         same float, no box of their own, in the light theme
-         too. The glyph heights and proportions above are
+      /* Light viewing fallback: if a black-field mark's
+         canvas keying cannot run, the row sits on the pale
+         field, where the screen blend would wash the mark
+         out to the field color, so the mark keys its field
+         to real transparency by the lv-key-black filter
+         instead. A keyed mark clears this filter inline.
+         The glyph heights and proportions above are
          unchanged. */
       :root[data-theme="light"] .brand-btn img {
         mix-blend-mode: normal;
@@ -3674,12 +3733,14 @@
          other pixel — each mark's own dark tones, facets, and
          glow — renders at full strength, exactly as supplied.
          The image files themselves are never altered. The black
-         key is the brand marks' float in light viewing (on the
-         dark surfaces they float by the screen blend instead —
-         see the brand row and Connect emblem CSS); the white
-         key is the fallback for the footer Mastercard mark,
-         which is keyed in-page at render time (see the FOOTER
-         MARK KEYING script) across this same ramp. -->
+         key is the Connect emblems' float in light viewing (on
+         the dark sheet they float by the screen blend instead —
+         see the Connect emblem CSS) and the fallback for the
+         footer row's black-field marks, which are keyed
+         in-page at render time (see the FOOTER MARK KEYING
+         script) across this same ramp; the white key is
+         likewise the fallback for the footer Mastercard mark,
+         keyed in-page across its ramp. -->
     <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
       <defs>
         <filter id="lv-key-white" color-interpolation-filters="sRGB">
@@ -4376,7 +4437,7 @@
                    the archive below it; the option itself leads to
                    the Treasury, which keeps the full record of the
                    market mark and assets. -->
-              <a class="mtm-full-record" href="https://otfz.site/treasury/"
+              <a class="mtm-full-record" href="https://otfz.site/"
                  target="_blank" rel="noopener noreferrer">
                 <span class="mtm-full-record-main">
                   <strong>Full record</strong>
@@ -5588,7 +5649,15 @@
           </div>
 
           <footer class="home-foot">
-            <p>LuxeVault by OTFZ · MK MANAGEMENT</p>
+            <!-- Brand stack: LuxeVault by OTFZ, the Nova Spire
+                 Data & Insights facet mark centered between the
+                 two names, then MKMANAGEMENT — above the
+                 affiliate logo row below. -->
+            <div class="foot-brand">
+              <p>LuxeVault by OTFZ</p>
+              <svg class="nova-mark" viewBox="0 0 32 32" role="img" aria-label="Nova Spire Data &amp; Insights" focusable="false"><defs><linearGradient id="ns-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f213a4"/><stop offset="1" stop-color="#7b3fe4"/></linearGradient></defs><path fill="url(#ns-g)" d="M16 3 29 26H16Z"/><path fill="url(#ns-g)" opacity="0.55" d="M16 3 3 26h13Z"/><path fill="#ffffff" opacity="0.20" d="M16 13.5 21.5 26h-11Z"/></svg>
+              <p>MKMANAGEMENT</p>
+            </div>
             <!-- Brand row: the platforms LuxeVault uses, each mark
                  a reference to its utility here — and a filter.
                  Tap a mark to filter the wallet and the feed by
@@ -5627,8 +5696,8 @@
             </div>
             <p class="brand-status" id="brand-status" role="status" hidden></p>
             <p class="powered-by">Powered by
-              <svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><defs><linearGradient id="tw-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f213a4"/><stop offset="1" stop-color="#7b3fe4"/></linearGradient></defs><path fill="url(#tw-g)" d="M16 3 29 26H16Z"/><path fill="url(#tw-g)" opacity="0.55" d="M16 3 3 26h13Z"/><path fill="#ffffff" opacity="0.20" d="M16 13.5 21.5 26h-11Z"/></svg>
-              <span class="tw-name">thirdweb</span>
+              <img class="tw-lockup tw-lockup--on-dark" src="data:image/png;base64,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" alt="thirdweb" />
+              <img class="tw-lockup tw-lockup--on-light" src="data:image/png;base64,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" alt="thirdweb" />
             </p>
           </footer>
         </div>
@@ -10818,27 +10887,46 @@
 
     <script>
       /* ============================================================
-         FOOTER MARK KEYING — the white-field Mastercard mark.
-         The supplied file is used exactly as shared; its pure
-         white field is keyed to real transparency at render time,
-         in the page, so the emblem floats with no background of
-         its own on any surface, in either theme — the same ramp
-         as the lv-key-white filter (fully transparent at an
-         average channel of 240/255, fully opaque by 219/255),
-         computed per pixel on a canvas and swapped in as the
-         image source. The black-field marks float by the screen
-         blend on the dark field and by the lv-key-black SVG
-         filter in light viewing. If keying cannot run, the lv-key-white filter
-         on the image remains as the fallback.
+         FOOTER MARK KEYING — all six footer brand marks, and
+         the thirdweb lockup in the "Powered by" line.
+         The supplied files are used exactly as shared; each
+         mark's pure field is keyed to real transparency at
+         render time, in the page, so every emblem floats with
+         no background of its own on any surface, in either
+         theme. The white-field Mastercard mark keys across the
+         lv-key-white ramp (fully transparent at an average
+         channel of 240/255, fully opaque by 219/255); the five
+         black-field marks key across the lv-key-black ramp —
+         the line of that filter's feFuncA, alpha = 34 × the
+         average channel − 0.2, fully transparent at 1.5/255
+         and fully opaque by 9/255. The thirdweb lockup files
+         key on the same ramps — the white-wordmark lockup
+         across the black ramp, the black-wordmark lockup
+         across the white ramp — so the solid field the kit
+         files carry renders as no box behind the gradient
+         icon and wordmark. Keying is computed per
+         pixel on a canvas and swapped in as the image source,
+         and a keyed mark's blend and filter are cleared
+         inline, because real transparency needs neither.
+         Keying carries the row's float because the screen
+         blend cannot be trusted inside these buttons: each
+         button's own opacity (0.82 at rest) makes the button
+         an isolated group, so a blended mark meets only the
+         button's transparent inside — its black field renders
+         as a solid box, and the tallest boxes stood over the
+         "Powered by thirdweb" line below the row. With the
+         fields keyed away, only each 24px glyph renders,
+         centered in its 44px button, and nothing reaches the
+         line below. If keying cannot run for a mark, its CSS
+         treatment (the screen blend on the dark field, the
+         lv-key filters in light viewing and for Mastercard)
+         remains as the fallback.
          ============================================================ */
       (function () {
-        var img = document.querySelector(
-          '.brand-btn img.brand-img--mastercard');
-        if (!img) return;
-        var done = false;
-        function key() {
-          if (done) return;
-          done = true;
+        var imgs = document.querySelectorAll(
+          '.brand-btn img, .powered-by .tw-lockup');
+        if (!imgs.length) return;
+        function key(img, white) {
           try {
             var w = img.naturalWidth, h = img.naturalHeight;
             if (!w || !h) return;
@@ -10849,24 +10937,48 @@
             ctx.drawImage(img, 0, 0);
             var imageData = ctx.getImageData(0, 0, w, h);
             var d = imageData.data;
-            var HI = 240 / 255, LO = 219 / 255, SPAN = HI - LO;
-            for (var i = 0; i < d.length; i += 4) {
-              var lum = (d[i] + d[i + 1] + d[i + 2]) / 3 / 255;
-              var f = (HI - lum) / SPAN;
-              if (f >= 1) continue;
-              if (f < 0) f = 0;
-              d[i + 3] = Math.round(d[i + 3] * f);
+            var i, lum, f;
+            if (white) {
+              var HI = 240 / 255, LO = 219 / 255, SPAN = HI - LO;
+              for (i = 0; i < d.length; i += 4) {
+                lum = (d[i] + d[i + 1] + d[i + 2]) / 3 / 255;
+                f = (HI - lum) / SPAN;
+                if (f >= 1) continue;
+                if (f < 0) f = 0;
+                d[i + 3] = Math.round(d[i + 3] * f);
+              }
+            } else {
+              for (i = 0; i < d.length; i += 4) {
+                lum = (d[i] + d[i + 1] + d[i + 2]) / 3 / 255;
+                f = 34 * lum - 0.2;
+                if (f >= 1) continue;
+                if (f < 0) f = 0;
+                d[i + 3] = Math.round(d[i + 3] * f);
+              }
             }
             ctx.putImageData(imageData, 0, 0);
             img.src = canvas.toDataURL('image/png');
+            img.style.mixBlendMode = 'normal';
             img.style.filter = 'none';
           } catch (e) {
-            /* Keying unavailable: the lv-key-white SVG filter
-               stays on the image as the fallback. */
+            /* Keying unavailable: the mark's CSS treatment —
+               the screen blend or the lv-key filter — stays on
+               the image as the fallback. */
           }
         }
-        if (img.complete && img.naturalWidth) key();
-        else img.addEventListener('load', key);
+        Array.prototype.forEach.call(imgs, function (img) {
+          var white =
+            img.className.indexOf('brand-img--mastercard') !== -1 ||
+            img.className.indexOf('tw-lockup--on-light') !== -1;
+          var done = false;
+          function run() {
+            if (done) return;
+            done = true;
+            key(img, white);
+          }
+          if (img.complete && img.naturalWidth) run();
+          else img.addEventListener('load', run);
+        });
       })();
     </script>
 
