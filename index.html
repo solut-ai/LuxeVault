@@ -796,6 +796,184 @@
       :root[data-theme="light"] .op-status.is-error { color: #b3261e; }
       .op-status.is-ok { color: var(--green-text); font-weight: 600; }
       #op-primary[disabled] { opacity: 0.55; cursor: wait; }
+      /* Swap / Cash Out form: the quote panel (both legs,
+         shown before signing), the wiring steps — quote,
+         balance, allowance, one signature, delivery or off-ramp
+         — and the receipt record. Same panel idiom as the
+         concierge confirmation. */
+      .op-quote, .op-receipt {
+        margin-top: 16px;
+        border: 1px solid var(--sheet-line);
+        border-radius: 16px;
+        background: var(--field);
+        padding: 16px;
+      }
+      .op-quote[hidden], .op-receipt[hidden] { display: none; }
+      .op-quote-head {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .op-quote-head strong { font-size: 15.5px; font-weight: 700; }
+      .op-quote .stat-list, .op-receipt .stat-list { margin-top: 8px; }
+      .op-quote .stat strong, .op-receipt .stat strong {
+        white-space: normal;
+        overflow-wrap: break-word;
+        min-width: 0;
+      }
+      .op-steps {
+        margin: 12px 0 0;
+        padding: 0;
+        list-style: none;
+        counter-reset: op-step;
+      }
+      .op-steps li {
+        position: relative;
+        padding: 7px 0 7px 38px;
+        font-size: 13.5px;
+        line-height: 1.5;
+        color: var(--ink-dim);
+        border-bottom: 1px solid var(--hairline);
+      }
+      .op-steps li:last-child { border-bottom: 0; padding-bottom: 2px; }
+      .op-steps li::before {
+        counter-increment: op-step;
+        content: counter(op-step);
+        position: absolute;
+        left: 0;
+        top: 6px;
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        border: 1.5px solid var(--sheet-line);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 12px;
+        font-weight: 800;
+        color: var(--ink-faint);
+      }
+      .op-steps li strong { color: var(--ink); }
+      .op-steps li.is-done::before {
+        content: "\2713";
+        border-color: var(--green-text);
+        color: var(--green-text);
+      }
+      .op-steps li.is-now { color: var(--ink); }
+      .op-steps li.is-now::before {
+        border-color: var(--connect);
+        color: var(--connect);
+      }
+      .op-quote-note {
+        margin: 12px 0 0;
+        font-size: 12.5px;
+        line-height: 1.55;
+        color: var(--ink-faint);
+      }
+      /* Cash Out payout destination: the member's own bank
+         account, entered and confirmed by the member — never
+         inferred or filled in. Once confirmed it shows masked
+         (USD to ••••last4) on this panel, in the quote, and on
+         the receipt, with off-ramp routing behind it. Same
+         panel idiom as the quote. */
+      .op-payout {
+        margin-top: 16px;
+        border: 1px solid var(--sheet-line);
+        border-radius: 16px;
+        background: var(--field);
+        padding: 16px;
+      }
+      .op-payout[hidden] { display: none; }
+      .op-payout-head {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .op-payout-head strong { font-size: 15.5px; font-weight: 700; }
+      .op-payout-lead {
+        margin: 8px 0 0;
+        font-size: 13.5px;
+        line-height: 1.55;
+        color: var(--ink-dim);
+      }
+      .op-payout-masked {
+        margin: 12px 0 0;
+        font-size: 20px;
+        font-weight: 800;
+        letter-spacing: 0.01em;
+        color: var(--ink);
+        overflow-wrap: break-word;
+      }
+      .op-payout-sub {
+        margin: 4px 0 0;
+        font-size: 13px;
+        line-height: 1.55;
+        color: var(--ink-dim);
+      }
+      .op-payout .field input,
+      .op-payout .field select { background: var(--sheet); }
+      .op-payout-actions {
+        margin-top: 14px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+      .op-payout-actions .sheet-btn {
+        flex: 1 1 140px;
+        width: auto;
+        min-height: 48px;
+        font-size: 15px;
+      }
+      .op-payout-error {
+        margin: 12px 0 0;
+        font-size: 13.5px;
+        line-height: 1.55;
+        color: #ff9d9d;
+      }
+      :root[data-theme="light"] .op-payout-error { color: #b3261e; }
+      .op-payout-error[hidden] { display: none; }
+      .op-payout-note {
+        margin: 12px 0 0;
+        font-size: 12.5px;
+        line-height: 1.55;
+        color: var(--ink-faint);
+      }
+      /* Bill Pay's two options, chosen by the member on the
+         sheet — neither stands selected for them: Pay a bill
+         on Square (the direct checkout as built), or Pay
+         through Cash Out (the swap on the bond collateral,
+         ending by off-ramp routing at the biller account the
+         member enters; that destination panel reuses the
+         payout panel idiom above). */
+      .op-billpay-options {
+        margin-top: 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .op-billpay-options[hidden] { display: none; }
+      .op-billpay-option {
+        text-align: left;
+        border: 1.5px solid var(--sheet-line);
+        background: transparent;
+        color: var(--ink);
+        border-radius: 16px;
+        padding: 14px 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        min-height: 56px;
+      }
+      .op-billpay-option strong { font-size: 15.5px; font-weight: 700; }
+      .op-billpay-option span {
+        font-size: 13.5px;
+        line-height: 1.5;
+        color: var(--ink-dim);
+      }
+      .op-billpay-option.is-on {
+        border-color: var(--connect);
+        background: var(--field);
+      }
       /* Settings backup actions: full-width sheet-style buttons
          stacked inside the card. */
       .backup-actions {
@@ -6317,21 +6495,44 @@
            Bill Pay, and the E-series deposit all run HERE, inside
            LuxeVault, from the one wallet connection the member
            made at the start — LuxeVault does not hold the assets,
-           and no action asks for a fresh connection. Sends and
-           bill payments are signed and submitted from the member's
-           own wallet through ThirdWeb. Bill Pay also offers the
-           Square route: the PAY ANY BILL checkout link (the same
-           link as the GoDaddy homepage), which opens Square's own
-           checkout page in a new tab — nothing of that checkout
-           runs inside LuxeVault. Swaps and cash out execute the
-           same way: a real transfer signed and submitted from
-           the member's own wallet to the Treasury. CBB3
+           and no action asks for a fresh connection. Sends are
+           signed and submitted from the member's own wallet
+           through ThirdWeb. Bill Pay offers two options, chosen
+           by the member on the sheet — neither stands selected
+           for them: (1) Pay a bill on Square, the direct
+           checkout as built — the PAY ANY BILL checkout link
+           (the same link as the GoDaddy homepage), which opens
+           Square's own checkout page in a new tab, nothing of
+           that checkout running inside LuxeVault; (2) Pay
+           through Cash Out — the same swap on the bond
+           collateral as Cash Out, the stable leg through the
+           member's wallet, then off-ramp routing to the biller
+           account the member themselves enters and confirms on
+           this sheet, shown masked (biller name, USD to
+           ••••last4) before signing; never inferred, prefilled,
+           or defaulted, and the full numbers are cleared on
+           confirm and never stored. Swap swaps on the bond
+           collateral for the chosen asset in the member's own
+           wallet through the ThirdWeb transaction form — quote,
+           allowance, one signature, delivery — never through a
+           public DEX and never ending at the Treasury. Cash Out
+           runs the same swap on collateral, its end through the
+           member's wallet as the stable leg, then off-ramp
+           routing to fiat — to the payout bank account the
+           member themselves entered once, kept on their member
+           record, and confirmed masked (USD to ••••last4) on
+           this sheet before signing; never inferred or
+           defaulted. Both legs are quoted and the balance is
+           checked before the one signature in the member's
+           wallet. CBB3
            E-series routes by purpose: purchase through the
            Treasury Bond button flow or OTC; deposit for a 0tc
            agreement to BFT NFT; redeem a held position to the
            CBB3 recycling address — each transfer balance-checked
            before anything is signed. The Connect button
-           below shows only while no wallet is connected. -->
+           below shows only while no wallet is connected —
+           in Bill Pay, only under Pay through Cash Out, since
+           the Square checkout needs no wallet. -->
       <div class="gsheet-backdrop" id="action-backdrop"></div>
       <div class="gsheet" id="action-sheet" role="dialog" aria-modal="true"
            aria-labelledby="action-title" aria-hidden="true">
@@ -6340,6 +6541,25 @@
         <div class="op-tabs" id="op-tabs" hidden>
           <button class="op-tab is-on" id="op-tab-send" type="button">Send</button>
           <button class="op-tab" id="op-tab-receive" type="button">Receive</button>
+        </div>
+        <!-- Bill Pay's two options: the member chooses; neither
+             is selected for them. Square is the direct checkout
+             as built (the link in the actions below). Through
+             Cash Out is the swap on the bond collateral, ending
+             by off-ramp routing at the biller account the
+             member enters below. -->
+        <div class="op-billpay-options" id="op-billpay-options" hidden
+             role="group" aria-label="Bill Pay options">
+          <button class="op-billpay-option" id="op-billpay-square"
+                  type="button" aria-pressed="false">
+            <strong>Pay a bill on Square</strong>
+            <span>Direct checkout on Square.</span>
+          </button>
+          <button class="op-billpay-option" id="op-billpay-cashout"
+                  type="button" aria-pressed="false">
+            <strong>Pay through Cash Out</strong>
+            <span>Swap on the bond collateral &middot; stable leg to your wallet &middot; then off-ramp routing to the biller account you enter.</span>
+          </button>
         </div>
         <div class="field" id="op-route-field" hidden>
           <label for="op-route">Route</label>
@@ -6372,6 +6592,153 @@
                  inputmode="decimal" placeholder="0.00" />
         </div>
         <p class="op-available" id="op-available" hidden>Available: <b class="pv" id="op-available-val" data-live="usdc-eth-amt" data-value="—">—</b></p>
+        <!-- Cash Out payout destination: where the USD leg lands.
+             The member enters their payout bank account once and
+             confirms it here; it is kept on their member record
+             and shown masked (USD to ••••last4) on this sheet —
+             in the quote and on the receipt — before signing,
+             with off-ramp routing behind it. Only an account the
+             member themselves entered and confirmed is ever
+             shown: nothing is inferred, prefilled, or defaulted
+             from anywhere else. Cash Out only; Swap is unchanged.
+             Only the masked destination is kept on the member
+             record, so it is entered once; the full numbers are
+             cleared the moment it is confirmed and are never
+             stored. -->
+        <div class="op-payout" id="op-payout" hidden>
+          <div class="op-payout-head">
+            <strong>Payout destination</strong>
+          </div>
+          <div id="op-payout-confirmed" hidden>
+            <p class="op-payout-masked" id="op-payout-masked">USD to ••••</p>
+            <p class="op-payout-sub" id="op-payout-sub"></p>
+            <p class="op-payout-lead">Off-ramp routing sends the USD leg to this account, behind the stable leg that lands in your wallet. Confirm it here before signing.</p>
+            <div class="op-payout-actions">
+              <button class="sheet-btn sheet-btn--secondary" id="op-payout-change" type="button">Change account</button>
+              <button class="sheet-btn sheet-btn--secondary" id="op-payout-remove" type="button">Remove</button>
+            </div>
+          </div>
+          <div id="op-payout-form">
+            <p class="op-payout-lead" id="op-payout-lead">Enter the bank account your USD should go to. You enter it once and confirm it here; it is kept on your member record and shown masked before signing. No account is ever filled in for you.</p>
+            <div class="field">
+              <label for="op-payout-type">Account type</label>
+              <select id="op-payout-type">
+                <option value="Checking" selected>Checking</option>
+                <option value="Savings">Savings</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="op-payout-routing">Routing number</label>
+              <input id="op-payout-routing" type="text" inputmode="numeric"
+                     autocomplete="off" spellcheck="false"
+                     placeholder="9 digits" maxlength="9" />
+            </div>
+            <div class="field">
+              <label for="op-payout-account">Account number</label>
+              <input id="op-payout-account" type="text" inputmode="numeric"
+                     autocomplete="off" spellcheck="false"
+                     placeholder="Account number" maxlength="17" />
+            </div>
+            <div class="field">
+              <label for="op-payout-account2">Confirm account number</label>
+              <input id="op-payout-account2" type="text" inputmode="numeric"
+                     autocomplete="off" spellcheck="false"
+                     placeholder="Enter it again" maxlength="17" />
+            </div>
+            <p class="op-payout-error" id="op-payout-error" role="alert" hidden></p>
+            <div class="op-payout-actions">
+              <button class="sheet-btn sheet-btn--login" id="op-payout-confirm" type="button">Confirm payout account</button>
+              <button class="sheet-btn sheet-btn--secondary" id="op-payout-cancel" type="button" hidden>Keep current account</button>
+            </div>
+          </div>
+          <p class="op-payout-note">Only the masked destination (••••last4 and account type) is kept on your member record, so you enter it once. The full numbers are cleared as soon as you confirm and are never stored.</p>
+        </div>
+        <!-- Bill Pay through Cash Out — biller destination:
+             where the USD leg lands. The same form as the Cash
+             Out payout account, with the biller's name: the
+             member enters the biller account and confirms it
+             here; it stands masked (biller name, USD to
+             ••••last4) on this sheet — in the panel, the quote,
+             the off-ramp wiring step, and the receipt — before
+             signing, with off-ramp routing behind it. Only a
+             biller account the member themselves entered and
+             confirmed is ever shown: nothing is inferred,
+             prefilled, or defaulted. The full numbers are
+             cleared the moment it is confirmed and are never
+             stored; only the masked destination is kept on the
+             member record. -->
+        <div class="op-payout" id="op-biller" hidden>
+          <div class="op-payout-head">
+            <strong>Biller destination</strong>
+          </div>
+          <div id="op-biller-confirmed" hidden>
+            <p class="op-payout-masked" id="op-biller-masked">USD to ••••</p>
+            <p class="op-payout-sub" id="op-biller-sub"></p>
+            <p class="op-payout-lead">Off-ramp routing sends the USD leg to this biller account, behind the stable leg that lands in your wallet. Confirm it here before signing.</p>
+            <div class="op-payout-actions">
+              <button class="sheet-btn sheet-btn--secondary" id="op-biller-change" type="button">Change account</button>
+              <button class="sheet-btn sheet-btn--secondary" id="op-biller-remove" type="button">Remove</button>
+            </div>
+          </div>
+          <div id="op-biller-form">
+            <p class="op-payout-lead" id="op-biller-lead">Enter the biller account your USD should go to. You enter and confirm it here; it is kept on your member record and shown masked before signing. No biller or account is ever filled in for you.</p>
+            <div class="field">
+              <label for="op-biller-name">Biller name</label>
+              <input id="op-biller-name" type="text" autocomplete="off"
+                     spellcheck="false" placeholder="Biller name" maxlength="60" />
+            </div>
+            <div class="field">
+              <label for="op-biller-type">Account type</label>
+              <select id="op-biller-type">
+                <option value="" selected>Choose account type</option>
+                <option value="Checking">Checking</option>
+                <option value="Savings">Savings</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="op-biller-routing">Routing number</label>
+              <input id="op-biller-routing" type="text" inputmode="numeric"
+                     autocomplete="off" spellcheck="false"
+                     placeholder="9 digits" maxlength="9" />
+            </div>
+            <div class="field">
+              <label for="op-biller-account">Account number</label>
+              <input id="op-biller-account" type="text" inputmode="numeric"
+                     autocomplete="off" spellcheck="false"
+                     placeholder="Account number" maxlength="17" />
+            </div>
+            <div class="field">
+              <label for="op-biller-account2">Confirm account number</label>
+              <input id="op-biller-account2" type="text" inputmode="numeric"
+                     autocomplete="off" spellcheck="false"
+                     placeholder="Enter it again" maxlength="17" />
+            </div>
+            <p class="op-payout-error" id="op-biller-error" role="alert" hidden></p>
+            <div class="op-payout-actions">
+              <button class="sheet-btn sheet-btn--login" id="op-biller-confirm" type="button">Confirm biller account</button>
+              <button class="sheet-btn sheet-btn--secondary" id="op-biller-cancel" type="button" hidden>Keep current account</button>
+            </div>
+          </div>
+          <p class="op-payout-note">Only the masked biller destination (biller name, ••••last4, and account type) is kept on your member record. The full numbers are cleared as soon as you confirm and are never stored.</p>
+        </div>
+        <!-- Swap / Cash Out / Bill Pay through Cash Out:
+             both legs quoted before signing, the wiring steps
+             in order, and — after the balance check — the
+             receipt record. Nothing goes to the Treasury. -->
+        <div class="op-quote" id="op-quote" hidden>
+          <div class="op-quote-head">
+            <strong id="op-quote-title">Quote — both legs</strong>
+          </div>
+          <div class="stat-list" id="op-quote-rows"></div>
+          <ol class="op-steps" id="op-steps"></ol>
+          <p class="op-quote-note" id="op-quote-note"></p>
+        </div>
+        <div class="op-receipt" id="op-receipt" hidden>
+          <div class="op-quote-head">
+            <strong>Receipt — transaction record</strong>
+          </div>
+          <div class="stat-list" id="op-receipt-rows"></div>
+        </div>
         <div class="op-receive" id="op-receive" hidden>
           <canvas id="op-qr" width="264" height="264"
                   role="img" aria-label="QR code of your wallet address"></canvas>
@@ -8424,23 +8791,39 @@
            member's own wallet. The sheet never asks for a new
            connection — its Connect button appears only while no
            wallet is connected yet.
-           - Send and Bill Pay sign and submit a real transfer from
-             the member's own wallet through ThirdWeb (an ERC-20
+           - Send signs and submits a real transfer from the
+             member's own wallet through ThirdWeb (an ERC-20
              transfer, or a native ETH / BNB transfer). Nothing is
              reported sent that the wallet did not submit.
-           - Bill Pay additionally offers the Square route — the
-             PAY ANY BILL link (https://square.link/u/hyKF7T9w?src=sheet),
-             shown only in Bill Pay mode; it opens Square's own
+           - Bill Pay offers two options, chosen by the member —
+             neither selected for them: (1) Pay a bill on Square,
+             the direct checkout as built — the PAY ANY BILL link
+             (https://square.link/u/hyKF7T9w?src=sheet), shown
+             when that option is chosen; it opens Square's own
              checkout in a new tab and nothing of that checkout
-             runs inside LuxeVault.
+             runs inside LuxeVault; (2) Pay through Cash Out —
+             the Cash Out wiring below, its off-ramp end at the
+             biller account the member themselves enters and
+             confirms on the sheet (same form as the payout
+             account, with the biller's name), shown masked
+             before signing, the full numbers cleared on confirm
+             and never stored.
            - Receive shows the member's own address as a QR code,
              and the full address behind Copy address.
-           - Swap, Cash Out, and the deposit execute only through
-             LuxeVault's internal Engine / UTB path — never the
-             public Bridge / DEX route, which is aggregation only.
-             Until that path is live, Review states plainly that
-             nothing was submitted; no quote or preview is ever
-             presented as an execution, and nothing is forced. */
+           - Swap swaps on the bond collateral for the chosen
+             asset in the member's wallet through the ThirdWeb
+             transaction form — quote both legs, allowance, one
+             signature, delivery — never a public DEX, never
+             ending at the Treasury. Cash Out runs the same swap
+             on collateral; its end runs through the member's
+             wallet as the stable leg, then off-ramp routing to
+             fiat — to the member's payout account (Cash Out) or
+             the biller account they enter (Bill Pay option two).
+             Return to Treasury is the CBB3 flow only.
+             Both legs are quoted and the balance is checked
+             before the one signature in the member's wallet;
+             nothing is presented as executed before that
+             signature. */
         var actionBackdrop = document.getElementById('action-backdrop');
         var actionSheet = document.getElementById('action-sheet');
         var actionTitle = document.getElementById('action-title');
@@ -8465,6 +8848,97 @@
         var opReceive = document.getElementById('op-receive');
         var opQr = document.getElementById('op-qr');
         var opStatus = document.getElementById('op-status');
+        var opQuote = document.getElementById('op-quote');
+        var opQuoteTitle = document.getElementById('op-quote-title');
+        var opQuoteRows = document.getElementById('op-quote-rows');
+        var opSteps = document.getElementById('op-steps');
+        var opQuoteNote = document.getElementById('op-quote-note');
+        var opReceipt = document.getElementById('op-receipt');
+        var opReceiptRows = document.getElementById('op-receipt-rows');
+        var opPayout = document.getElementById('op-payout');
+        var opPayoutConfirmed = document.getElementById('op-payout-confirmed');
+        var opPayoutForm = document.getElementById('op-payout-form');
+        var opPayoutMasked = document.getElementById('op-payout-masked');
+        var opPayoutSub = document.getElementById('op-payout-sub');
+        var opPayoutLead = document.getElementById('op-payout-lead');
+        var opPayoutType = document.getElementById('op-payout-type');
+        var opPayoutRouting = document.getElementById('op-payout-routing');
+        var opPayoutAccount = document.getElementById('op-payout-account');
+        var opPayoutAccount2 = document.getElementById('op-payout-account2');
+        var opPayoutError = document.getElementById('op-payout-error');
+        var opPayoutConfirmBtn = document.getElementById('op-payout-confirm');
+        var opPayoutCancelBtn = document.getElementById('op-payout-cancel');
+        var opPayoutChangeBtn = document.getElementById('op-payout-change');
+        var opPayoutRemoveBtn = document.getElementById('op-payout-remove');
+        var opBillPayOptions = document.getElementById('op-billpay-options');
+        var opBillPaySquareBtn = document.getElementById('op-billpay-square');
+        var opBillPayCashOutBtn = document.getElementById('op-billpay-cashout');
+        var opBiller = document.getElementById('op-biller');
+        var opBillerConfirmed = document.getElementById('op-biller-confirmed');
+        var opBillerForm = document.getElementById('op-biller-form');
+        var opBillerMasked = document.getElementById('op-biller-masked');
+        var opBillerSub = document.getElementById('op-biller-sub');
+        var opBillerLead = document.getElementById('op-biller-lead');
+        var opBillerName = document.getElementById('op-biller-name');
+        var opBillerType = document.getElementById('op-biller-type');
+        var opBillerRouting = document.getElementById('op-biller-routing');
+        var opBillerAccount = document.getElementById('op-biller-account');
+        var opBillerAccount2 = document.getElementById('op-biller-account2');
+        var opBillerError = document.getElementById('op-biller-error');
+        var opBillerConfirmBtn = document.getElementById('op-biller-confirm');
+        var opBillerCancelBtn = document.getElementById('op-biller-cancel');
+        var opBillerChangeBtn = document.getElementById('op-biller-change');
+        var opBillerRemoveBtn = document.getElementById('op-biller-remove');
+        /* Bill Pay's chosen option — 'square' or 'cashout' — as
+           chosen by the member on the sheet. It starts unchosen
+           every time Bill Pay opens: no option is defaulted.
+           The biller destination, as confirmed by the member
+           themselves: biller name, masked last four, and
+           account type only, kept on the member record. The full
+           routing and account numbers are never kept — they
+           are cleared from the form the moment the member
+           confirms — and no biller is ever inferred, prefilled,
+           or defaulted. */
+        var opBillPayOption = null;
+        var opBillerDest = null;
+        var opBillerEditing = false;
+        function opIsBillPayCashOut() {
+          return opMode === 'billpay' && opBillPayOption === 'cashout';
+        }
+        /* The Cash Out payout destination, as confirmed by the
+           member themselves: masked last four and account type
+           only. The full routing and account numbers are never
+           kept — they are cleared from the form the moment the
+           member confirms — and no destination is ever inferred,
+           prefilled, or defaulted. The masked destination
+           alone is kept on the member record, so the member
+           enters it once and then simply confirms it on the
+           sheet, across visits. */
+        var OP_PAYOUT_KEY = 'luxevault-payout-dest';
+        var opPayoutDest = (function () {
+          try {
+            var raw = window.localStorage.getItem(OP_PAYOUT_KEY);
+            if (!raw) return null;
+            var saved = JSON.parse(raw);
+            if (saved && /^\d{4}$/.test(saved.last4) &&
+                (saved.type === 'Checking' || saved.type === 'Savings')) {
+              return { last4: saved.last4, type: saved.type };
+            }
+          } catch (e) { /* no kept destination; member enters it */ }
+          return null;
+        })();
+        var opPayoutEditing = false;
+        function opPayoutKeep() {
+          try {
+            if (opPayoutDest) {
+              window.localStorage.setItem(OP_PAYOUT_KEY,
+                JSON.stringify(opPayoutDest));
+            } else {
+              window.localStorage.removeItem(OP_PAYOUT_KEY);
+            }
+          } catch (e) { /* destination stands on the sheet */ }
+        }
+        var opQuoteChecked = false;
         var opPrimary = document.getElementById('op-primary');
         var opSquare = document.getElementById('op-square');
         var lastActionKind = 'sendrecv';
@@ -8497,6 +8971,321 @@
           opStatus.textContent = msg;
           opStatus.classList.toggle('is-error', kind === 'error');
           opStatus.classList.toggle('is-ok', kind === 'ok');
+        }
+        /* ---- Cash Out payout destination ----
+           The member enters their payout bank account once and
+           confirms it on the sheet; from then on it stands
+           masked — USD to ••••last4 — in the panel, the quote,
+           and the receipt, confirmed before signing, with
+           off-ramp routing behind it. Only an account the
+           member themselves entered and confirmed ever stands
+           here. Swap carries no payout destination and is
+           unchanged. */
+        function opPayoutMaskedText() {
+          return opPayoutDest
+            ? 'USD to \u2022\u2022\u2022\u2022' + opPayoutDest.last4
+            : null;
+        }
+        function opPayoutSetError(msg) {
+          if (!opPayoutError) return;
+          opPayoutError.hidden = !msg;
+          opPayoutError.textContent = msg || '';
+        }
+        function opPayoutClearInputs() {
+          if (opPayoutRouting) opPayoutRouting.value = '';
+          if (opPayoutAccount) opPayoutAccount.value = '';
+          if (opPayoutAccount2) opPayoutAccount2.value = '';
+        }
+        /* Any change to the destination after a balance check
+           clears that check and its receipt: the sheet is
+           re-quoted and re-confirmed against the destination
+           that actually stands before signing. */
+        function opPayoutResetCheck() {
+          opQuoteChecked = false;
+          if (opReceipt) opReceipt.hidden = true;
+          if (opMode === 'cashout' && opPrimary) {
+            opPrimary.textContent = 'Review quote & check balance';
+          }
+        }
+        function renderOpPayout() {
+          if (!opPayout) return;
+          var show = opMode === 'cashout';
+          opPayout.hidden = !show;
+          if (!show) return;
+          var confirmed = !!opPayoutDest && !opPayoutEditing;
+          if (opPayoutConfirmed) opPayoutConfirmed.hidden = !confirmed;
+          if (opPayoutForm) opPayoutForm.hidden = confirmed;
+          if (confirmed) {
+            opPayoutMasked.textContent = opPayoutMaskedText();
+            opPayoutSub.textContent =
+              opPayoutDest.type + ' account \u00b7 entered and ' +
+              'confirmed by you \u00b7 kept on your member record.';
+          } else {
+            if (opPayoutLead) {
+              opPayoutLead.textContent = opPayoutDest
+                ? 'Enter the new bank account your USD should go ' +
+                  'to and confirm it here. Your current account (' +
+                  opPayoutMaskedText() + ') stands until the new ' +
+                  'one is confirmed.'
+                : 'Enter the bank account your USD should go to. ' +
+                  'You enter it once and confirm it here; it is ' +
+                  'kept on your member record and shown masked ' +
+                  'before signing. No account is ever filled in ' +
+                  'for you.';
+            }
+            if (opPayoutCancelBtn) {
+              opPayoutCancelBtn.hidden = !opPayoutDest;
+            }
+          }
+        }
+        /* ABA routing checksum: 3-7-1 weights, total divisible
+           by 10. A routing number that fails it is a typo, and
+           the member is told before anything is confirmed. */
+        function opValidRouting(digits) {
+          if (!/^\d{9}$/.test(digits)) return false;
+          var sum = 0;
+          var weights = [3, 7, 1];
+          for (var i = 0; i < 9; i++) {
+            sum += weights[i % 3] * Number(digits.charAt(i));
+          }
+          return sum % 10 === 0;
+        }
+        function opPayoutConfirm() {
+          var routing = opPayoutRouting
+            ? opPayoutRouting.value.replace(/[\s-]/g, '') : '';
+          var account = opPayoutAccount
+            ? opPayoutAccount.value.replace(/[\s-]/g, '') : '';
+          var account2 = opPayoutAccount2
+            ? opPayoutAccount2.value.replace(/[\s-]/g, '') : '';
+          if (!opValidRouting(routing)) {
+            opPayoutSetError('Enter the 9-digit routing number from your bank account \u2014 the one entered does not check out. Nothing was confirmed.');
+            if (opPayoutRouting) opPayoutRouting.focus({ preventScroll: true });
+            return;
+          }
+          if (!/^\d{4,17}$/.test(account)) {
+            opPayoutSetError('Enter your account number (4 to 17 digits). Nothing was confirmed.');
+            if (opPayoutAccount) opPayoutAccount.focus({ preventScroll: true });
+            return;
+          }
+          if (account !== account2) {
+            opPayoutSetError('The account numbers do not match \u2014 enter the same account number twice. Nothing was confirmed.');
+            if (opPayoutAccount2) opPayoutAccount2.focus({ preventScroll: true });
+            return;
+          }
+          /* Confirmed by the member: keep only the masked last
+             four and the account type, and clear the full
+             numbers from the form at once. */
+          opPayoutDest = {
+            last4: account.slice(-4),
+            type: opPayoutType ? opPayoutType.value : 'Checking'
+          };
+          opPayoutKeep();
+          opPayoutEditing = false;
+          opPayoutClearInputs();
+          opPayoutSetError('');
+          opPayoutResetCheck();
+          renderOpPayout();
+          renderOpQuote();
+          opSetStatus('Payout destination confirmed \u2014 ' +
+            opPayoutMaskedText() + ' (' + opPayoutDest.type +
+            '). Off-ramp routing sends the USD leg there, behind ' +
+            'the stable leg to your wallet.', 'ok');
+        }
+        if (opPayoutConfirmBtn) {
+          opPayoutConfirmBtn.addEventListener('click', opPayoutConfirm);
+        }
+        if (opPayoutChangeBtn) {
+          opPayoutChangeBtn.addEventListener('click', function () {
+            /* Change starts from a blank form — the full numbers
+               are never shown again — and the standing account
+               keeps standing until a new one is confirmed. */
+            opPayoutEditing = true;
+            opPayoutClearInputs();
+            opPayoutSetError('');
+            renderOpPayout();
+            if (opPayoutRouting) opPayoutRouting.focus({ preventScroll: true });
+          });
+        }
+        if (opPayoutCancelBtn) {
+          opPayoutCancelBtn.addEventListener('click', function () {
+            opPayoutEditing = false;
+            opPayoutClearInputs();
+            opPayoutSetError('');
+            renderOpPayout();
+          });
+        }
+        if (opPayoutRemoveBtn) {
+          opPayoutRemoveBtn.addEventListener('click', function () {
+            opPayoutDest = null;
+            opPayoutKeep();
+            opPayoutEditing = false;
+            opPayoutClearInputs();
+            opPayoutSetError('');
+            opPayoutResetCheck();
+            renderOpPayout();
+            renderOpQuote();
+            opSetStatus('Payout destination removed. Cash Out needs an account you enter and confirm here before signing \u2014 none is filled in for you.', 'error');
+          });
+        }
+        /* ---- Bill Pay through Cash Out: biller destination ----
+           The same form as the Cash Out payout account, with
+           the biller's name: the member enters the biller
+           account and confirms it on the sheet; from then on
+           it stands masked — biller name, USD to ••••last4 —
+           in the panel, the quote rows, the off-ramp wiring
+           step, and the receipt, confirmed before signing,
+           with off-ramp routing behind it. Only a biller
+           account the member themselves entered and confirmed
+           ever stands here; the full numbers are cleared on
+           confirm and never stored. */
+        function opBillerMaskedText() {
+          return opBillerDest
+            ? opBillerDest.name + ' \u00b7 USD to ' +
+              '\u2022\u2022\u2022\u2022' + opBillerDest.last4
+            : null;
+        }
+        function opBillerSetError(msg) {
+          if (!opBillerError) return;
+          opBillerError.hidden = !msg;
+          opBillerError.textContent = msg || '';
+        }
+        function opBillerClearInputs() {
+          if (opBillerName) opBillerName.value = '';
+          if (opBillerType) opBillerType.value = '';
+          if (opBillerRouting) opBillerRouting.value = '';
+          if (opBillerAccount) opBillerAccount.value = '';
+          if (opBillerAccount2) opBillerAccount2.value = '';
+        }
+        /* Any change to the biller destination after a balance
+           check clears that check and its receipt: the sheet
+           is re-quoted and re-confirmed against the biller
+           that actually stands before signing. */
+        function opBillerResetCheck() {
+          opQuoteChecked = false;
+          if (opReceipt) opReceipt.hidden = true;
+          if (opIsBillPayCashOut() && opPrimary) {
+            opPrimary.textContent = 'Review quote & check balance';
+          }
+        }
+        function renderOpBiller() {
+          if (!opBiller) return;
+          var show = opIsBillPayCashOut();
+          opBiller.hidden = !show;
+          if (!show) return;
+          var confirmed = !!opBillerDest && !opBillerEditing;
+          if (opBillerConfirmed) opBillerConfirmed.hidden = !confirmed;
+          if (opBillerForm) opBillerForm.hidden = confirmed;
+          if (confirmed) {
+            opBillerMasked.textContent = opBillerMaskedText();
+            opBillerSub.textContent =
+              opBillerDest.type + ' account \u00b7 entered and ' +
+              'confirmed by you \u00b7 kept on your member record.';
+          } else {
+            if (opBillerLead) {
+              opBillerLead.textContent = opBillerDest
+                ? 'Enter the new biller account your USD should ' +
+                  'go to and confirm it here. Your current ' +
+                  'biller (' + opBillerMaskedText() + ') stands ' +
+                  'until the new one is confirmed.'
+                : 'Enter the biller account your USD should go ' +
+                  'to. You enter and confirm it here; it is kept ' +
+                  'on your member record and shown masked ' +
+                  'before signing. No biller or ' +
+                  'account is ever filled in for you.';
+            }
+            if (opBillerCancelBtn) {
+              opBillerCancelBtn.hidden = !opBillerDest;
+            }
+          }
+        }
+        function opBillerConfirm() {
+          var name = opBillerName ? opBillerName.value.trim() : '';
+          var type = opBillerType ? opBillerType.value : '';
+          var routing = opBillerRouting
+            ? opBillerRouting.value.replace(/[\s-]/g, '') : '';
+          var account = opBillerAccount
+            ? opBillerAccount.value.replace(/[\s-]/g, '') : '';
+          var account2 = opBillerAccount2
+            ? opBillerAccount2.value.replace(/[\s-]/g, '') : '';
+          if (!name) {
+            opBillerSetError('Enter the biller name \u2014 the name on the bill you are paying. Nothing was confirmed.');
+            if (opBillerName) opBillerName.focus({ preventScroll: true });
+            return;
+          }
+          if (type !== 'Checking' && type !== 'Savings') {
+            opBillerSetError('Choose the biller account type. Nothing was confirmed.');
+            if (opBillerType) opBillerType.focus({ preventScroll: true });
+            return;
+          }
+          if (!opValidRouting(routing)) {
+            opBillerSetError('Enter the 9-digit routing number for the biller account \u2014 the one entered does not check out. Nothing was confirmed.');
+            if (opBillerRouting) opBillerRouting.focus({ preventScroll: true });
+            return;
+          }
+          if (!/^\d{4,17}$/.test(account)) {
+            opBillerSetError('Enter the biller account number (4 to 17 digits). Nothing was confirmed.');
+            if (opBillerAccount) opBillerAccount.focus({ preventScroll: true });
+            return;
+          }
+          if (account !== account2) {
+            opBillerSetError('The account numbers do not match \u2014 enter the same account number twice. Nothing was confirmed.');
+            if (opBillerAccount2) opBillerAccount2.focus({ preventScroll: true });
+            return;
+          }
+          /* Confirmed by the member: keep only the biller name,
+             the masked last four, and the account type on the
+             member record, and clear the full numbers from the
+             form at once. */
+          opBillerDest = {
+            name: name,
+            last4: account.slice(-4),
+            type: type
+          };
+          opBillerEditing = false;
+          opBillerClearInputs();
+          opBillerSetError('');
+          opBillerResetCheck();
+          renderOpBiller();
+          renderOpQuote();
+          opSetStatus('Biller destination confirmed \u2014 ' +
+            opBillerMaskedText() + ' (' + opBillerDest.type +
+            '). Off-ramp routing sends the USD leg there, ' +
+            'behind the stable leg to your wallet.', 'ok');
+        }
+        if (opBillerConfirmBtn) {
+          opBillerConfirmBtn.addEventListener('click', opBillerConfirm);
+        }
+        if (opBillerChangeBtn) {
+          opBillerChangeBtn.addEventListener('click', function () {
+            /* Change starts from a blank form — the full numbers
+               are never shown again — and the standing biller
+               keeps standing until a new one is confirmed. */
+            opBillerEditing = true;
+            opBillerClearInputs();
+            opBillerSetError('');
+            renderOpBiller();
+            if (opBillerName) opBillerName.focus({ preventScroll: true });
+          });
+        }
+        if (opBillerCancelBtn) {
+          opBillerCancelBtn.addEventListener('click', function () {
+            opBillerEditing = false;
+            opBillerClearInputs();
+            opBillerSetError('');
+            renderOpBiller();
+          });
+        }
+        if (opBillerRemoveBtn) {
+          opBillerRemoveBtn.addEventListener('click', function () {
+            opBillerDest = null;
+            opBillerEditing = false;
+            opBillerClearInputs();
+            opBillerSetError('');
+            opBillerResetCheck();
+            renderOpBiller();
+            renderOpQuote();
+            opSetStatus('Biller destination removed. Pay through Cash Out needs a biller account you enter and confirm here before signing \u2014 none is filled in for you.', 'error');
+          });
         }
         /* The Receive QR: the FULL address encoded with the
            bundled QR generator, black modules on white with a
@@ -8548,7 +9337,8 @@
           };
           var key = opMode === 'swap'
             ? keys[opRoute ? opRoute.value : '']
-            : opMode === 'cashout' ? 'musdv-eth-amt'
+            : (opMode === 'cashout' || opIsBillPayCashOut())
+              ? 'musdv-eth-amt'
             /* deposit / fathom / redeem send held CBB3
                E-series; its balance is read and checked in
                executeTransfer before anything is signed */
@@ -8576,22 +9366,57 @@
             opTabSend.classList.toggle('is-on', opMode === 'send');
             opTabReceive.classList.toggle('is-on', opMode === 'receive');
           }
+          /* Bill Pay's two options stand at the top of its
+             sheet, chosen by the member — neither selected for
+             them. Everything below follows the chosen option:
+             Square is the direct checkout link alone; through
+             Cash Out carries the amount, the biller destination
+             panel, the quote, and the receipt, on the Cash Out
+             wiring. */
+          if (opBillPayOptions) {
+            opBillPayOptions.hidden = opMode !== 'billpay';
+          }
+          if (opBillPaySquareBtn) {
+            var squareOn = opMode === 'billpay' &&
+              opBillPayOption === 'square';
+            opBillPaySquareBtn.classList.toggle('is-on', squareOn);
+            opBillPaySquareBtn.setAttribute(
+              'aria-pressed', squareOn ? 'true' : 'false');
+          }
+          if (opBillPayCashOutBtn) {
+            var billCashOn = opIsBillPayCashOut();
+            opBillPayCashOutBtn.classList.toggle('is-on', billCashOn);
+            opBillPayCashOutBtn.setAttribute(
+              'aria-pressed', billCashOn ? 'true' : 'false');
+          }
           opRouteField.hidden = opMode !== 'swap';
-          opAssetField.hidden = !(opMode === 'send' || opMode === 'billpay' || opMode === 'offering');
-          opRecipientField.hidden = opMode === 'receive';
-          /* Fixed recipients, by route: swap, cash out, and the
-             offering deposit settle to the Treasury; a CBB3
-             E-series deposit for a 0tc agreement (Deposit /
-             Lend-Borrow and the Fathom pre-purchase) goes to
-             BFT NFT; redeeming a held CBB3 E-series position
-             goes to the CBB3 recycling address. Purchasing
-             CBB3 E-series is not a transfer in this sheet at
-             all — it runs through the Treasury Bond button
-             flow or OTC. Send and Bill Pay take the member's
-             own recipient. */
+          opAssetField.hidden = !(opMode === 'send' || opMode === 'offering');
+          /* Swap, Cash Out, and Bill Pay carry no recipient
+             wallet field at all: none of them ends at the
+             Treasury — the chosen asset (Swap) or the stable
+             leg then off-ramp routing (Cash Out; Bill Pay
+             through Cash Out) completes through the member's
+             own wallet. Cash Out alone carries the payout
+             destination panel: the member's own bank account,
+             entered once, kept on their member record, and
+             confirmed masked before signing. Bill Pay through
+             Cash Out carries the biller destination panel on
+             the same form. */
+          opRecipientField.hidden = opMode === 'receive' ||
+            opMode === 'swap' || opMode === 'cashout' ||
+            opMode === 'billpay';
+          /* Fixed recipients, by route: the offering deposit
+             settles to the Treasury; a CBB3 E-series deposit
+             for a 0tc agreement (Deposit / Lend-Borrow and the
+             Fathom pre-purchase) goes to BFT NFT; redeeming a
+             held CBB3 E-series position goes to the CBB3
+             recycling address — return to Treasury is the CBB3
+             flow only. Purchasing CBB3 E-series is not a
+             transfer in this sheet at all — it runs through
+             the Treasury Bond button flow or OTC. Send takes
+             the member's own recipient. */
           var fixedRecipient =
-            (opMode === 'swap' || opMode === 'cashout' ||
-             opMode === 'offering')
+            opMode === 'offering'
               ? '0xEF2ac12Ba1e0E4736556A1d605B45149DE38E2E1'
               : (opMode === 'deposit' || opMode === 'fathom')
                 ? '0x29b150d5932d8EF7cBfe0486164a2E0BCA5Ef4B5'
@@ -8606,24 +9431,37 @@
               '0x29b150d5932d8EF7cBfe0486164a2E0BCA5Ef4B5',
               '0xDF791B9C68B341aC80C08f10C4E12D8Dee6b3cF2'
             ].indexOf(opRecipient.value) !== -1) {
-            /* Send / Bill Pay never inherit a fixed recipient
-               another route left in the field. */
+            /* Send never inherits a fixed recipient another
+               route left in the field. */
             opRecipient.value = '';
           }
-          opAmountField.hidden = opMode === 'receive';
+          /* The amount stands for every mode that moves value
+             here — in Bill Pay, only under Pay through Cash
+             Out; the Square checkout takes its amount on
+             Square's own page, as built. */
+          opAmountField.hidden = opMode === 'receive' ||
+            (opMode === 'billpay' && !opIsBillPayCashOut());
           syncOpAvailable();
           opReceive.hidden = opMode !== 'receive';
-          opPrimary.hidden = opMode === 'receive' || !addr;
-          /* Bill Pay offers both routes: the wallet transfer
-             above (op-primary, unchanged) and the Square
-             checkout link — the same PAY ANY BILL link as the
-             GoDaddy homepage. The Square link shows only in
-             Bill Pay mode and needs no wallet connection: the
-             checkout runs on Square's own page. */
-          if (opSquare) opSquare.hidden = opMode !== 'billpay';
-          if (actionConnectBtn) actionConnectBtn.hidden = !!addr;
+          opPrimary.hidden = opMode === 'receive' || !addr ||
+            (opMode === 'billpay' && !opIsBillPayCashOut());
+          /* Bill Pay option one is the Square checkout link as
+             built — the same PAY ANY BILL link as the GoDaddy
+             homepage. It shows when that option is chosen and
+             needs no wallet connection: the checkout runs on
+             Square's own page. Option two runs from the
+             connected wallet, so Connect stands for it alone
+             in Bill Pay. */
+          if (opSquare) {
+            opSquare.hidden = !(opMode === 'billpay' &&
+              opBillPayOption === 'square');
+          }
+          if (actionConnectBtn) {
+            actionConnectBtn.hidden = !!addr ||
+              (opMode === 'billpay' && !opIsBillPayCashOut());
+          }
           if (actionCopyBtn) {
-            actionCopyBtn.hidden = !addr;
+            actionCopyBtn.hidden = !addr || opMode === 'billpay';
             actionCopyBtn.textContent = 'Copy address';
           }
           if (opMode === 'send') {
@@ -8639,12 +9477,29 @@
               'Your wallet address — Ethereum and BNB Smart Chain.' + fromWallet;
             if (addr) drawOpQr(addr);
           } else if (opMode === 'billpay') {
-            actionTitle.textContent = 'Bill Pay';
-            actionBody.textContent =
-              'Payee address and amount.' + fromWallet;
-            opRecipientLabel.textContent = 'Payee wallet address';
-            opAmountLabel.textContent = 'Amount';
-            opPrimary.textContent = 'Pay from my wallet';
+            if (opBillPayOption === 'square') {
+              actionTitle.textContent = 'Bill Pay';
+              actionBody.textContent =
+                'Direct checkout on Square. The checkout opens ' +
+                'on Square\u2019s own page in a new tab; nothing ' +
+                'of that checkout runs inside LuxeVault.';
+            } else if (opIsBillPayCashOut()) {
+              actionTitle.textContent =
+                'Bill Pay \u2014 through Cash Out';
+              actionBody.textContent =
+                'MUSDV swaps on the bond collateral \u00b7 stable ' +
+                'leg to your wallet \u00b7 then off-ramp routing ' +
+                'to the biller account you enter.' + fromWallet;
+              opAmountLabel.textContent = 'Amount (MUSDV)';
+              opPrimary.textContent =
+                'Review quote & check balance';
+            } else {
+              actionTitle.textContent = 'Bill Pay';
+              actionBody.textContent =
+                'Choose how to pay this bill \u2014 on Square, ' +
+                'or through Cash Out to the biller account ' +
+                'you enter.';
+            }
           } else if (opMode === 'offering') {
             actionTitle.textContent = 'Blessed Phoenix — Wallet Sign deposit';
             actionBody.textContent =
@@ -8653,26 +9508,27 @@
             opAmountLabel.textContent = 'Amount (MUSDV)';
             opPrimary.textContent = 'Sign & deposit from my wallet';
           } else if (opMode === 'swap') {
-            actionTitle.textContent = 'Swap \u2014 inside LuxeVault';
+            actionTitle.textContent = 'Swap \u2014 on bond collateral';
             var swapIn = {
-              'usdc-musdv': 'USDC to the Treasury \u00b7 MUSDV to your wallet.',
-              'usdt-musdv': 'USDT to the Treasury \u00b7 MUSDV to your wallet.',
-              'musdv-bnb': 'MUSDV to the Treasury \u00b7 BNB to your wallet.',
-              'musdv-usdc': 'MUSDV to the Treasury \u00b7 USDC to your wallet.'
+              'usdc-musdv': 'USDC swaps on the bond collateral \u00b7 MUSDV delivered to your wallet.',
+              'usdt-musdv': 'USDT swaps on the bond collateral \u00b7 MUSDV delivered to your wallet.',
+              'musdv-bnb': 'MUSDV swaps on the bond collateral \u00b7 BNB delivered to your wallet.',
+              'musdv-usdc': 'MUSDV swaps on the bond collateral \u00b7 USDC delivered to your wallet.'
             };
             actionBody.textContent =
-              (swapIn[opRoute.value] || 'Swap with the Treasury.') +
+              (swapIn[opRoute.value] ||
+                'Swap on the bond collateral \u00b7 chosen asset to your wallet.') +
               fromWallet;
-            opRecipientLabel.textContent = 'Treasury (recipient)';
             opAmountLabel.textContent = 'Amount to swap';
-            opPrimary.textContent = 'Sign & swap from my wallet';
+            opPrimary.textContent = 'Review quote & check balance';
           } else if (opMode === 'cashout') {
-            actionTitle.textContent = 'Cash Out';
+            actionTitle.textContent = 'Cash Out \u2014 swap, then off-ramp';
             actionBody.textContent =
-              'MUSDV to the Treasury \u00b7 USD out.' + fromWallet;
-            opRecipientLabel.textContent = 'Treasury (recipient)';
+              'MUSDV swaps on the bond collateral \u00b7 stable leg ' +
+              'to your wallet \u00b7 then off-ramp routing to USD.' +
+              fromWallet;
             opAmountLabel.textContent = 'Amount (MUSDV)';
-            opPrimary.textContent = 'Sign & cash out from my wallet';
+            opPrimary.textContent = 'Review quote & check balance';
           } else if (opMode === 'fathom') {
             actionTitle.textContent = 'Ford Fathom\u2122\uFE0F \u2014 0tc pre-purchase';
             actionBody.textContent =
@@ -8706,11 +9562,30 @@
             opAmountLabel.textContent = 'Deposit amount (E-series)';
             opPrimary.textContent = 'Sign & deposit from my wallet';
           }
+          /* The quote form belongs to Swap, Cash Out, and
+             Bill Pay through Cash Out; every other mode stands
+             exactly as built, and Swap and Cash Out are
+             unchanged. The payout destination panel belongs to
+             Cash Out only, and a destination the member
+             confirmed stands across visits to the sheet,
+             entered once. The biller destination panel belongs
+             to Bill Pay through Cash Out only, its masked
+             destination kept on the member record. */
+          opQuoteChecked = false;
+          if (opReceipt) opReceipt.hidden = true;
+          renderOpPayout();
+          renderOpBiller();
+          renderOpQuote();
         }
         function openAction(kind, opts) {
           lastActionKind = kind;
           opMode = kind === 'sendrecv' ? 'send'
             : kind === 'buy' ? 'swap' : kind;
+          /* Bill Pay opens with neither option chosen: the
+             member chooses how to pay, every time — no option
+             is defaulted. A biller destination already
+             confirmed still stands masked under option two. */
+          if (kind === 'billpay') opBillPayOption = null;
           if (opts && opts.route && opRoute) opRoute.value = opts.route;
           if (opts && opts.amount != null && opAmount) {
             opAmount.value = opts.amount;
@@ -8734,6 +9609,39 @@
         }
         if (opRoute) {
           opRoute.addEventListener('change', configureOp);
+        }
+        /* Bill Pay's two options: choosing one reconfigures
+           the sheet under it — Square to its direct checkout
+           link, through Cash Out to the amount, biller
+           destination, quote, and receipt. Switching options
+           clears any balance check and receipt, so what stands
+           is always quoted under the option that stands. */
+        if (opBillPaySquareBtn) {
+          opBillPaySquareBtn.addEventListener('click', function () {
+            opBillPayOption = 'square';
+            opSetStatus('');
+            configureOp();
+          });
+        }
+        if (opBillPayCashOutBtn) {
+          opBillPayCashOutBtn.addEventListener('click', function () {
+            opBillPayOption = 'cashout';
+            opSetStatus('');
+            configureOp();
+          });
+        }
+        /* The quote follows the amount as it is entered, so both
+           legs stand before signing; changing the amount after
+           a check clears that check and its receipt. */
+        if (opAmount) {
+          opAmount.addEventListener('input', function () {
+            if (opMode !== 'swap' && opMode !== 'cashout' &&
+                !opIsBillPayCashOut()) return;
+            opQuoteChecked = false;
+            if (opReceipt) opReceipt.hidden = true;
+            opPrimary.textContent = 'Review quote & check balance';
+            renderOpQuote();
+          });
         }
         opTabSend.addEventListener('click', function () {
           opMode = 'send'; opSetStatus(''); configureOp();
@@ -8773,9 +9681,10 @@
           'eth': { chain: 'eth', token: null, symbol: 'ETH', network: 'Ethereum' }
         };
         /* What the member sends in each mode: the selected asset
-           for Send / Bill Pay / offering, the route's sending
-           side for a swap, MUSDV on Ethereum for cash out, and
-           USDC on Ethereum for the E-series deposit. */
+           for Send / offering, the route's sending side for a
+           swap, MUSDV on Ethereum for Cash Out and for Bill Pay
+           through Cash Out, and CBB3 E-series for the deposit /
+           redeem routes. */
         function opTransferSpec() {
           if (opMode === 'swap') {
             var byRoute = {
@@ -8786,22 +9695,345 @@
             };
             return OP_TOKENS[byRoute[opRoute.value]] || OP_TOKENS['usdc-eth'];
           }
-          if (opMode === 'cashout') return OP_TOKENS['musdv-eth'];
+          if (opMode === 'cashout' || opIsBillPayCashOut()) {
+            return OP_TOKENS['musdv-eth'];
+          }
           if (opMode === 'deposit' || opMode === 'fathom' ||
               opMode === 'redeem') return OP_TOKENS['cbb3-eth'];
           return OP_TOKENS[opAsset.value] || OP_TOKENS['musdv-bsc'];
         }
-        /* Every Money action in this sheet — Send, Bill Pay, the
-           offering deposit, Swap, Cash Out, and the E-series
-           deposit — is a real transfer from the member's own
-           wallet, signed and submitted through ThirdWeb from the
-           held connection, to the recipient shown (the Treasury
-           for swap, cash out, and deposits). The balance is read
-           from the chain first; an amount above it is refused
-           before anything is signed. Any failure is reported
-           plainly — nothing is ever shown as sent that the
-           wallet did not submit. */
+        /* ---- Swap / Cash Out / Bill Pay, settled wiring ----
+           Quote both legs before signing, balance-check against
+           the chain, allowance on the collateral position, one
+           signature in the member's wallet through the ThirdWeb
+           transaction form, then delivery of the chosen asset
+           (Swap) or the stable leg through the member's wallet
+           and off-ramp routing to fiat (Cash Out to the payout
+           account; Bill Pay through Cash Out to the biller
+           account the member entered) — never a public DEX,
+           never ending at the Treasury. The spent
+           or cashed digital dollar converts on record from
+           assets to liabilities until burned from the ledger.
+           Both legs are quoted and the balance is checked
+           before the one signature in the member's wallet.
+           MUSDV stands at $1.00, so the stable legs quote one
+           for one; the BNB leg quotes by value here, its exact
+           amount set by the Engine quote shown before signing. */
+        var SWAP_LEGS = {
+          'usdc-musdv': { outSymbol: 'MUSDV', outNetwork: 'Ethereum', outKind: 'stable' },
+          'usdt-musdv': { outSymbol: 'MUSDV', outNetwork: 'BNB Smart Chain', outKind: 'stable' },
+          'musdv-bnb': { outSymbol: 'BNB', outNetwork: 'BNB Smart Chain', outKind: 'value' },
+          'musdv-usdc': { outSymbol: 'USDC', outNetwork: 'Ethereum', outKind: 'stable' }
+        };
+        function opFmtAmt(n) {
+          if (!isFinite(n) || n <= 0) return '\u2014';
+          return n.toLocaleString('en-US', {
+            minimumFractionDigits: 2, maximumFractionDigits: 6
+          });
+        }
+        function opQuoteLegs() {
+          var spec = opTransferSpec();
+          var amt = parseFloat(opAmount ? opAmount.value : '');
+          if (opMode === 'cashout') {
+            return {
+              spec: spec, amt: amt,
+              inText: opFmtAmt(amt) + ' MUSDV \u00b7 Ethereum',
+              outText: opFmtAmt(amt) + ' USDC to your wallet, then $' +
+                opFmtAmt(amt) + ' USD by off-ramp routing' +
+                (opPayoutDest
+                  ? ' \u2014 ' + opPayoutMaskedText()
+                  : ' \u2014 payout account not set yet'),
+              rateText: 'MUSDV $1.00 \u00b7 one for one'
+            };
+          }
+          if (opIsBillPayCashOut()) {
+            return {
+              spec: spec, amt: amt,
+              inText: opFmtAmt(amt) + ' MUSDV \u00b7 Ethereum',
+              outText: opFmtAmt(amt) + ' USDC to your wallet, then $' +
+                opFmtAmt(amt) + ' USD by off-ramp routing' +
+                (opBillerDest
+                  ? ' \u2014 ' + opBillerMaskedText()
+                  : ' \u2014 biller account not set yet'),
+              rateText: 'MUSDV $1.00 \u00b7 one for one'
+            };
+          }
+          var leg = SWAP_LEGS[opRoute.value] || SWAP_LEGS['musdv-bnb'];
+          return {
+            spec: spec, amt: amt, leg: leg,
+            inText: opFmtAmt(amt) + ' ' + spec.symbol + ' \u00b7 ' + spec.network,
+            outText: leg.outKind === 'value'
+              ? leg.outSymbol + ' to the value of $' + opFmtAmt(amt) +
+                ' \u00b7 ' + leg.outNetwork + ', to your wallet'
+              : opFmtAmt(amt) + ' ' + leg.outSymbol + ' \u00b7 ' +
+                leg.outNetwork + ', to your wallet',
+            rateText: leg.outKind === 'value'
+              ? 'MUSDV $1.00 \u00b7 exact BNB set by the Engine quote before signing'
+              : 'MUSDV $1.00 \u00b7 one for one'
+          };
+        }
+        function opStatRow(label, value) {
+          var row = document.createElement('div');
+          row.className = 'stat';
+          var s = document.createElement('span');
+          s.textContent = label;
+          var b = document.createElement('strong');
+          b.textContent = value;
+          row.appendChild(s);
+          row.appendChild(b);
+          return row;
+        }
+        function renderOpQuote(stepState) {
+          if (!opQuote) return;
+          var billCash = opIsBillPayCashOut();
+          var isQuoteMode = opMode === 'swap' ||
+            opMode === 'cashout' || billCash;
+          opQuote.hidden = !isQuoteMode;
+          if (!isQuoteMode) return;
+          var q = opQuoteLegs();
+          opQuoteTitle.textContent =
+            (opMode === 'cashout' || billCash)
+              ? 'Quote \u2014 swap leg and off-ramp'
+              : 'Quote \u2014 both legs';
+          opQuoteRows.innerHTML = '';
+          opQuoteRows.appendChild(opStatRow(
+            opMode === 'cashout' ? 'You cash out'
+              : billCash ? 'You pay' : 'You swap', q.inText));
+          opQuoteRows.appendChild(opStatRow(
+            billCash ? 'Biller receives' : 'You receive', q.outText));
+          opQuoteRows.appendChild(opStatRow('Rate', q.rateText));
+          if (opMode === 'cashout') {
+            /* The payout destination stands in the quote itself,
+               masked and confirmed before signing — or plainly
+               not set, never filled in from anywhere else. */
+            opQuoteRows.appendChild(opStatRow('Payout destination',
+              opPayoutDest
+                ? opPayoutMaskedText() + ' \u00b7 ' + opPayoutDest.type
+                : 'Not set \u2014 enter and confirm your payout account above'));
+          }
+          if (billCash) {
+            /* The biller destination stands in the quote itself,
+               masked — biller name, USD to ••••last4 — and
+               confirmed before signing, or plainly not set,
+               never filled in from anywhere else. */
+            opQuoteRows.appendChild(opStatRow('Biller destination',
+              opBillerDest
+                ? opBillerMaskedText() + ' \u00b7 ' + opBillerDest.type
+                : 'Not set \u2014 enter and confirm the biller account above'));
+          }
+          opQuoteRows.appendChild(opStatRow('Ends at',
+            opMode === 'cashout'
+              ? 'Your wallet, then off-ramp routing' +
+                (opPayoutDest ? ' \u00b7 ' + opPayoutMaskedText() : '')
+              : billCash
+                ? 'Your wallet, then off-ramp routing' +
+                  (opBillerDest ? ' \u00b7 ' + opBillerMaskedText() : '')
+                : 'Your wallet'));
+          var checked = stepState === 'checked';
+          var steps = [
+            ['Quote', 'both legs shown before signing'],
+            ['Balance', checked
+              ? 'checked in your wallet'
+              : 'checked in your wallet before signing'],
+            ['Allowance', 'Allowance Holder verifies the collateral position'],
+            ['Sign', 'one transaction in your wallet \u00b7 ThirdWeb form'],
+            [(opMode === 'cashout' || billCash)
+               ? 'Off-ramp' : 'Deliver',
+             opMode === 'cashout'
+               ? 'stable leg to your wallet, then off-ramp routing' +
+                 (opPayoutDest
+                   ? ' \u2014 ' + opPayoutMaskedText()
+                   : ' to the payout account you confirm above')
+               : billCash
+                 ? 'stable leg to your wallet, then off-ramp routing' +
+                   (opBillerDest
+                     ? ' \u2014 ' + opBillerMaskedText()
+                     : ' to the biller account you confirm above')
+                 : 'chosen asset delivered to your wallet']
+          ];
+          opSteps.innerHTML = '';
+          steps.forEach(function (step, i) {
+            var li = document.createElement('li');
+            if (checked && i < 2) li.className = 'is-done';
+            if (checked && i === 3) li.className = 'is-now';
+            var strong = document.createElement('strong');
+            strong.textContent = step[0] + ' \u2014 ';
+            li.appendChild(strong);
+            li.appendChild(document.createTextNode(step[1]));
+            opSteps.appendChild(li);
+          });
+          opQuoteNote.textContent =
+            (opMode === 'cashout' || billCash ||
+             (q.leg && q.spec.symbol === 'MUSDV')
+              ? 'The spent digital dollar converts on record from ' +
+                'assets to liabilities until burned from the ledger.'
+              : 'MUSDV delivered to your wallet stands on record ' +
+                'as an asset.');
+        }
+        async function quoteSwapCashOut() {
+          var hook = window.ThirdwebConnectHook;
+          var addr = connectedAddress();
+          if (!hook || !addr) {
+            opSetStatus('Connect your wallet first \u2014 this runs from your own connected wallet.', 'error');
+            return;
+          }
+          if (opQuoteChecked) {
+            opSetStatus('Both legs quoted and your balance checked \u2014 the one signature in your wallet completes this. Nothing goes to the Treasury.', 'ok');
+            return;
+          }
+          /* Cash Out goes nowhere without a destination the
+             member themselves entered and confirmed: no account
+             is inferred or defaulted, and the masked destination
+             is confirmed on this sheet before signing. */
+          if (opMode === 'cashout' && !opPayoutDest) {
+            opPayoutEditing = false;
+            renderOpPayout();
+            opSetStatus('Add your payout destination first \u2014 enter and confirm the bank account your USD should go to. No account is filled in for you, and nothing was submitted.', 'error');
+            if (opPayout) opPayout.scrollIntoView({ block: 'nearest' });
+            if (opPayoutRouting) opPayoutRouting.focus({ preventScroll: true });
+            return;
+          }
+          /* Bill Pay through Cash Out likewise goes nowhere
+             without a biller account the member themselves
+             entered and confirmed: no biller is inferred,
+             prefilled, or defaulted, and the masked biller
+             destination is confirmed on this sheet before
+             signing. */
+          if (opIsBillPayCashOut() && !opBillerDest) {
+            opBillerEditing = false;
+            renderOpBiller();
+            opSetStatus('Add the biller destination first \u2014 enter and confirm the biller account your USD should go to. No biller or account is filled in for you, and nothing was submitted.', 'error');
+            if (opBiller) opBiller.scrollIntoView({ block: 'nearest' });
+            if (opBillerName) opBillerName.focus({ preventScroll: true });
+            return;
+          }
+          var spec = opTransferSpec();
+          opPrimary.disabled = true;
+          opSetStatus('Quoting both legs and checking your ' +
+            spec.symbol + ' balance on ' + spec.network + '\u2026');
+          try {
+            var sdk = await hook.loadSdk();
+            if (!sdk.getContract || !sdk.readContract) {
+              throw new Error('chain reads are unavailable in this build');
+            }
+            var chain = spec.chain === 'bsc' ? sdk.bscChain : sdk.ethChain;
+            var contract = sdk.getContract({
+              client: sdk.client, chain: chain, address: spec.token
+            });
+            var decimals = Number(await sdk.readContract({
+              contract: contract,
+              method: 'function decimals() view returns (uint8)',
+              params: []
+            }));
+            var balanceRaw = BigInt(await sdk.readContract({
+              contract: contract,
+              method: 'function balanceOf(address) view returns (uint256)',
+              params: [addr]
+            }));
+            var wei = parseAmountToWei(opAmount.value, decimals);
+            if (wei === null) {
+              opSetStatus('Enter an amount greater than zero, with no more than ' + decimals + ' decimal places. Nothing was submitted.', 'error');
+              return;
+            }
+            if (wei > balanceRaw) {
+              opSetStatus('That is more than your ' + spec.symbol + ' balance on ' + spec.network + ' (' + formatRawAmount(balanceRaw, decimals) + ' ' + spec.symbol + '). Nothing was submitted.', 'error');
+              return;
+            }
+            opQuoteChecked = true;
+            renderOpQuote('checked');
+            var q = opQuoteLegs();
+            var billCash = opIsBillPayCashOut();
+            opReceiptRows.innerHTML = '';
+            opReceiptRows.appendChild(opStatRow('Type',
+              opMode === 'cashout'
+                ? 'Cash Out \u2014 swap on collateral, then off-ramp'
+                : billCash
+                  ? 'Bill Pay \u2014 through Cash Out, swap on ' +
+                    'collateral, then off-ramp'
+                  : 'Swap \u2014 on bond collateral'));
+            if (billCash) {
+              /* The receipt record for a bill paid through Cash
+                 Out carries the biller and the amount in USD,
+                 beside the legs themselves. */
+              opReceiptRows.appendChild(opStatRow('Biller',
+                opBillerDest.name));
+              opReceiptRows.appendChild(opStatRow('Amount',
+                '$' + opFmtAmt(q.amt) + ' USD'));
+            }
+            opReceiptRows.appendChild(opStatRow(
+              opMode === 'cashout' ? 'You cash out'
+                : billCash ? 'You pay' : 'You swap', q.inText));
+            opReceiptRows.appendChild(opStatRow(
+              billCash ? 'Biller receives' : 'You receive', q.outText));
+            opReceiptRows.appendChild(opStatRow('Wallet',
+              connectedWalletLabel() || 'Your wallet'));
+            if (opMode === 'cashout') {
+              opReceiptRows.appendChild(opStatRow('Payout destination',
+                opPayoutMaskedText() + ' \u00b7 ' + opPayoutDest.type +
+                ' \u00b7 off-ramp routing behind the stable leg'));
+            }
+            if (billCash) {
+              opReceiptRows.appendChild(opStatRow('Biller destination',
+                opBillerMaskedText() + ' \u00b7 ' + opBillerDest.type +
+                ' \u00b7 off-ramp routing behind the stable leg'));
+              opReceiptRows.appendChild(opStatRow('Transaction record',
+                'Both legs quoted, balance checked, biller ' +
+                'destination confirmed; the one signature in ' +
+                'your wallet completes the record'));
+            }
+            opReceiptRows.appendChild(opStatRow('Record',
+              opMode === 'cashout' || billCash ||
+              spec.symbol === 'MUSDV'
+                ? 'Assets \u2192 liabilities until burned from the ledger'
+                : 'MUSDV stands on record as an asset'));
+            opReceiptRows.appendChild(opStatRow('Status',
+              'Balance checked \u2014 awaiting the one signature in your wallet'));
+            opReceipt.hidden = false;
+            opPrimary.textContent = 'Sign one transaction';
+            opSetStatus('Ready \u2014 both legs quoted and your balance checked' +
+              (opMode === 'cashout'
+                ? ', payout destination confirmed (' +
+                  opPayoutMaskedText() + ')'
+                : billCash
+                  ? ', biller destination confirmed (' +
+                    opBillerMaskedText() + ')'
+                  : '') +
+              '. Sign one transaction in your wallet to complete; nothing goes to the Treasury.', 'ok');
+            opReceipt.scrollIntoView({ block: 'nearest' });
+          } catch (err) {
+            opSetStatus(
+              'The quote and balance check did not complete here' +
+              (err && err.message ? ' (' + err.message + ')' : '') +
+              '. Nothing was submitted.', 'error');
+          } finally {
+            opPrimary.disabled = false;
+          }
+        }
+        /* Every other Money action in this sheet — Send, the
+           offering deposit, and the E-series deposit / redeem —
+           is a real transfer from the member's own wallet,
+           signed and submitted through ThirdWeb from the held
+           connection, to the recipient shown. Swap, Cash Out,
+           and Bill Pay through Cash Out never run through this
+           transfer path; Bill Pay's other option is the Square
+           checkout link. The balance is read from the chain
+           first; an amount above it is refused before anything
+           is signed. Any failure is reported plainly — nothing
+           is ever shown as sent that the wallet did not submit. */
         async function executeTransfer() {
+          /* Swap, Cash Out, and Bill Pay through Cash Out are
+             not transfers and never end at the Treasury: they
+             run the quote form above. */
+          if (opMode === 'swap' || opMode === 'cashout' ||
+              opIsBillPayCashOut()) {
+            return quoteSwapCashOut();
+          }
+          if (opMode === 'billpay') {
+            /* No option chosen, or Square chosen: there is no
+               wallet transfer in Bill Pay to run. */
+            opSetStatus('Choose how to pay this bill \u2014 Pay a bill on Square, or Pay through Cash Out. Nothing was submitted.', 'error');
+            return;
+          }
           var hook = window.ThirdwebConnectHook;
           var addr = connectedAddress();
           if (!hook || !addr) {
@@ -9447,7 +10679,7 @@
          its header, and register ThirdwebConnectHook.onConnect(fn)
          to receive the connected address.
          ============================================================ -->
-    <script src="data:application/javascript;base64,LyogPT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PQogICBUaGlyZHdlYkNvbm5lY3RIb29rIOKAlCB0aGUgcmV1c2FibGUgVGhpcmRXZWIgQ29ubmVjdCBob29rIGZvciBMdXhlVmF1bHQKICAgYW5kIGZvciB0aGUgTUFQIFRoaXJkV2ViIFNlY3VyZSBDb25uZWN0IGJ1dHRvbi4KCiAgIFRoaXMgaXMgYSBkaXN0aW5jdCwgc2VsZi1jb250YWluZWQgbW9kdWxlLiBJdCBydW5zIHRoZSBjb25uZWN0IGJ1dHRvbjoKICAgdGhlIHJlYWwgVGhpcmRXZWIgdjUgd2FsbGV0IGZsb3dzIHRocm91Z2ggdGhlIFNESydzIGRvY3VtZW50ZWQKICAgbm9uLVJlYWN0IHBhdGggKHBvcnRhbC50aGlyZHdlYi5jb20sIFR5cGVTY3JpcHQgU0RLKToKICAgY3JlYXRlVGhpcmR3ZWJDbGllbnQgKyBpbkFwcFdhbGxldCArIHdhbGxldC5jb25uZWN0KHsgY2xpZW50LCBzdHJhdGVneSB9KQogICBmb3IgdGhlIGluLWFwcCB3YWxsZXQgKHNvY2lhbCBPQXV0aCDigJQgR29vZ2xlLCBBcHBsZSwgRmFjZWJvb2sg4oCUIGVtYWlsLAogICBhbmQgcGFzc2tleSksIGFuZCBjcmVhdGVXYWxsZXQoaWQpICsgd2FsbGV0LmNvbm5lY3QoeyBjbGllbnQgfSkgZm9yIHRoZQogICBleHRlcm5hbCB3YWxsZXRzLiBUaGUgUm9iaW5ob29kIGVudHJ5IGlzIGNyZWF0ZVdhbGxldCB3aXRoIHRoZSBTREsncwogICBSb2Jpbmhvb2QgV2FsbGV0IElELCAiY29tLnJvYmluaG9vZC53YWxsZXQiOiBSb2Jpbmhvb2QgaXMgcmVhY2hlZAogICB0aHJvdWdoIFdhbGxldENvbm5lY3QsIGJ1dCBwb2ludGVkIGF0IHRoZSBSb2Jpbmhvb2QgYXBwIGl0c2VsZiAodGhlCiAgIGFwcCBuYW1lZCBzaW1wbHkgIldhbGxldCIgb24gdGhlIG1lbWJlcidzIGRldmljZSkg4oCUIHRoZSBTREsKICAgZGVlcC1saW5rcyB0byB0aGF0IGFwcCBpbnN0ZWFkIG9mIG9wZW5pbmcgdGhlIGdlbmVyaWMgV2FsbGV0Q29ubmVjdAogICBtb2RhbCwgd2hvc2Ugd2FsbGV0IGxpc3QgcmVvcGVucyB3aGljaGV2ZXIgd2FsbGV0IHdhcyBjb25uZWN0ZWQKICAgbGFzdCAoTWV0YU1hc2ssIGluIHRoZSBtZW1iZXIncyByZXBvcnRlZCB0ZXN0KS4gQSBnZW5lcmljCiAgIFdhbGxldENvbm5lY3QgZmxvdyAoY3JlYXRlV2FsbGV0KCJ3YWxsZXRDb25uZWN0Iikgd2l0aCB0aGUgb2ZmaWNpYWwKICAgUVIgbW9kYWwpIHJlbWFpbnMgYXZhaWxhYmxlIGFzIGNvbm5lY3RXYWxsZXRDb25uZWN0IGJlbG93LCBidXQgdGhlCiAgIEx1eGVWYXVsdCBzaGVldCBkb2VzIG5vdCB1c2UgaXQuIFRoZSBDb25uZWN0QnV0dG9uIGlzIFJlYWN0LW9ubHksCiAgIHNvIGl0IGlzIG5vdCB1c2VkLgoKICAgQ09ORklHVVJBVElPTiAoZml4ZWQgZm9yIHRoZSBNQVAgLyBMdXhlVmF1bHQgZWNvc3lzdGVtKQogICAtIFB1YmxpYyBNQVAgY2xpZW50IElEIG9ubHk6IGRiYzQzZjRkMmJiZDllZGUyNGZlNGI0YTBjZDZlYTk5LgogICAgIE5vIHNlY3JldCBrZXkgZXZlciBhcHBlYXJzIGhlcmU7IHRoZSBzZWNyZXQga2V5IGlzIHNlcnZlci1zaWRlIG9ubHkuCiAgIC0gVGhpcmRXZWIgU0RLIHZlcnNpb246IDUuMTAzLjAsIGxvYWRlZCBsYXppbHkgZnJvbQogICAgIGh0dHBzOi8vZXNtLnNoL3RoaXJkd2ViQDUuMTAzLjAgdmlhIGR5bmFtaWMgaW1wb3J0KCkgb25seSB3aGVuIGEKICAgICBjb25uZWN0IGNvbnRyb2wgaXMgdGFwcGVkLiBUaGlzIGZpbGUgaXRzZWxmIGlzIGEgY2xhc3NpYyBzY3JpcHQuCiAgIC0gQ2hhaW4gcGF0aDogZXZlcnl0aGluZyBjb25uZWN0cyB0aHJvdWdoIEV0aGVyZXVtIG1haW5uZXQKICAgICAoY2hhaW4gSUQgMSkgZmlyc3QsIHRoZW4gcm9sbHMgdG8gQk5CIFNtYXJ0IENoYWluIChjaGFpbiBJRCA1NikuCiAgICAgVGhlIFNESyBjaGFpbiBkZWZpbml0aW9ucyBhcmUgZXhwb3NlZCBvbiB0aGUgbG9hZGVkIFNESyBvYmplY3QKICAgICAobG9hZFNkaygpIHJlc29sdmVzIHRvIHsgY2xpZW50LCBldGhDaGFpbiwgYnNjQ2hhaW4sIC4uLiB9KS4KCiAgIERPTSBDT05UUkFDVCAodGhlIGNvbm5lY3Qgc2hlZXQgbWFya3VwIHRoZSBob29rIGRyaXZlcykKICAgVGhlIGhvc3QgcGFnZSBwcm92aWRlcyBvbmUgY29ubmVjdCBzaGVldCB3aXRoIHRoZXNlIGlkczoKICAgICAjdHctYmFja2Ryb3AsICN0dy1zaGVldCwgI3R3LWNvbnRleHQsICN0dy1zdGF0dXMsICN0dy1jbG9zZSwKICAgICAjdHctZW1haWwtZm9ybSwgI3R3LWVtYWlsLCAjdHctY29kZS1maWVsZCwgI3R3LWNvZGUtYWN0aW9ucywKICAgICAjdHctY29kZSwgI3R3LWVtYWlsLXZlcmlmeQogICBJbnNpZGUgI3R3LXNoZWV0OgogICAgIC0gYnV0dG9ucyB3aXRoIFtkYXRhLXR3LXN0cmF0ZWd5PSJnb29nbGV8YXBwbGV8ZmFjZWJvb2t8cGFzc2tleSJdCiAgICAgICBydW4gdGhlIGluLWFwcCB3YWxsZXQgc3RyYXRlZ2llczsKICAgICAtIGJ1dHRvbnMgd2l0aCBbZGF0YS10dy13YWxsZXQ9Ijx3YWxsZXQgaWQ+Il0gYW5kCiAgICAgICBbZGF0YS10dy13YWxsZXQtbmFtZT0iPGxhYmVsPiJdIHJ1biBleHRlcm5hbCB3YWxsZXRzLiBEb2N1bWVudGVkCiAgICAgICBUaGlyZFdlYiB2NSB3YWxsZXQgSURzOiBNZXRhTWFzayAiaW8ubWV0YW1hc2siLAogICAgICAgQ29pbmJhc2UgV2FsbGV0ICJjb20uY29pbmJhc2Uud2FsbGV0IiwKICAgICAgIFRydXN0IFdhbGxldCAiY29tLnRydXN0d2FsbGV0LmFwcCIsCiAgICAgICBSb2Jpbmhvb2QgV2FsbGV0ICJjb20ucm9iaW5ob29kLndhbGxldCIgKFJvYmluaG9vZCByZWFjaGVkCiAgICAgICB0aHJvdWdoIFdhbGxldENvbm5lY3QsIGRlZXAtbGlua2luZyB0byB0aGUgUm9iaW5ob29kIGFwcCkuCiAgICAgLSBhIGJ1dHRvbiB3aXRoIFtkYXRhLXR3LXdhbGxldGNvbm5lY3RdIGFuZAogICAgICAgW2RhdGEtdHctd2FsbGV0LW5hbWU9IjxsYWJlbD4iXSBydW5zIHRoZSBnZW5lcmljIFdhbGxldENvbm5lY3QKICAgICAgIGZsb3cgKHRoZSBTREsncyBnZW5lcmljIFdhbGxldENvbm5lY3Qgd2FsbGV0LCBJRAogICAgICAgIndhbGxldENvbm5lY3QiKS4gVGhlIEx1eGVWYXVsdCBzaGVldCBjYXJyaWVzIG5vIHN1Y2ggYnV0dG9uOgogICAgICAgaXRzIFdhbGxldENvbm5lY3Qgcm91dGUgaXMgdGhlIFJvYmluaG9vZCBlbnRyeSBhYm92ZS4KICAgQW55d2hlcmUgaW4gdGhlIGhvc3QgcGFnZToKICAgICAtIGFueSBlbGVtZW50IHdpdGggW2RhdGEtdHctY29ubmVjdF0gYW5kIGFuIG9wdGlvbmFsCiAgICAgICBbZGF0YS10dy1jb250ZXh0PSIuLi4iXSBsYWJlbCBvcGVucyB0aGUgY29ubmVjdCBzaGVldC4KCiAgIElOVEVSRkFDRSDigJQgd2luZG93LlRoaXJkd2ViQ29ubmVjdEhvb2sKICAgICBDTElFTlRfSUQgICAgICAgICAgICBzdHJpbmcgIHRoZSBwdWJsaWMgTUFQIGNsaWVudCBJRCBhYm92ZQogICAgIFRXX1ZFUlNJT04gICAgICAgICAgIHN0cmluZyAgdGhlIHBpbm5lZCBTREsgdmVyc2lvbgogICAgIENIQUlOX0lEX0VUSEVSRVVNICAgIG51bWJlciAgMQogICAgIENIQUlOX0lEX0JTQyAgICAgICAgIG51bWJlciAgNTYKICAgICBvcGVuKGNvbnRleHRMYWJlbCkgICBvcGVuIHRoZSBjb25uZWN0IHNoZWV0IChvcHRpb25hbCBjb250ZXh0IHRleHQpCiAgICAgY2xvc2UoKSAgICAgICAgICAgICAgY2xvc2UgdGhlIGNvbm5lY3Qgc2hlZXQKICAgICBkaXNjb25uZWN0KCkgICAgICAgICBkaXNjb25uZWN0IHRoZSBjb25uZWN0ZWQgd2FsbGV0LCBpZiBhbnkKICAgICBjb25uZWN0V2l0aChzdHJhdGVneSwgZXh0cmE/KQogICAgICAgICAgICAgICAgICAgICAgICAgIHJ1biBhbiBpbi1hcHAgc3RyYXRlZ3k6CiAgICAgICAgICAgICAgICAgICAgICAgICAgImdvb2dsZSIgfCAiYXBwbGUiIHwgImZhY2Vib29rIiB8ICJwYXNza2V5IiB8CiAgICAgICAgICAgICAgICAgICAgICAgICAgImVtYWlsIiAoZXh0cmEgPSB7IGVtYWlsLCB2ZXJpZmljYXRpb25Db2RlIH0pCiAgICAgY29ubmVjdEV4dGVybmFsKHdhbGxldElkLCB3YWxsZXROYW1lKQogICAgICAgICAgICAgICAgICAgICAgICAgIGNvbm5lY3QgYW4gZXh0ZXJuYWwgd2FsbGV0IGJ5IGl0cyBUaGlyZFdlYiBJRAogICAgIGNvbm5lY3RXYWxsZXRDb25uZWN0KHdhbGxldE5hbWUpCiAgICAgICAgICAgICAgICAgICAgICAgICAgY29ubmVjdCB0aHJvdWdoIHRoZSBnZW5lcmljIFdhbGxldENvbm5lY3QKICAgICAgICAgICAgICAgICAgICAgICAgICB3YWxsZXQgKGNyZWF0ZVdhbGxldCgid2FsbGV0Q29ubmVjdCIpKSBvcGVuZWQKICAgICAgICAgICAgICAgICAgICAgICAgICB3aXRoIGl0cyBvZmZpY2lhbCBRUiBtb2RhbCwgd2hlcmUgdGhlIG1lbWJlcgogICAgICAgICAgICAgICAgICAgICAgICAgIHBpY2tzIG9yIHNjYW5zIHdpdGggdGhlaXIgV2FsbGV0Q29ubmVjdAogICAgICAgICAgICAgICAgICAgICAgICAgIHdhbGxldC4gUmV0YWluZWQgZm9yIGhvc3RzIHRoYXQgd2FudCB0aGUKICAgICAgICAgICAgICAgICAgICAgICAgICBnZW5lcmljIG1vZGFsOyB0aGUgTHV4ZVZhdWx0IHNoZWV0IGluc3RlYWQKICAgICAgICAgICAgICAgICAgICAgICAgICBwb2ludHMgaXRzIFdhbGxldENvbm5lY3Qgcm91dGUgYXQgUm9iaW5ob29kCiAgICAgICAgICAgICAgICAgICAgICAgICAgV2FsbGV0IHZpYSBjb25uZWN0RXh0ZXJuYWwgd2l0aCB0aGUKICAgICAgICAgICAgICAgICAgICAgICAgICAiY29tLnJvYmluaG9vZC53YWxsZXQiIElECiAgICAgc2VuZEVtYWlsQ29kZSgpICAgICAgc2VuZCB0aGUgZW1haWwgc2lnbi1pbiBjb2RlIChyZWFkcyAjdHctZW1haWwpCiAgICAgbG9hZFNkaygpICAgICAgICAgICAgUHJvbWlzZSBmb3IgdGhlIGxvYWRlZCBTREsgb2JqZWN0OgogICAgICAgICAgICAgICAgICAgICAgICAgIHsgY2xpZW50LCBpbkFwcFdhbGxldCwgY3JlYXRlV2FsbGV0LAogICAgICAgICAgICAgICAgICAgICAgICAgICAgcHJlQXV0aGVudGljYXRlLCBoYXNTdG9yZWRQYXNza2V5LAogICAgICAgICAgICAgICAgICAgICAgICAgICAgZ2V0Q29udHJhY3QsIHJlYWRDb250cmFjdCwKICAgICAgICAgICAgICAgICAgICAgICAgICAgIGdldFdhbGxldEJhbGFuY2UsIGxpbmtQcm9maWxlLAogICAgICAgICAgICAgICAgICAgICAgICAgICAgZ2V0UHJvZmlsZXMsIHByZXBhcmVDb250cmFjdENhbGwsCiAgICAgICAgICAgICAgICAgICAgICAgICAgICBzZW5kVHJhbnNhY3Rpb24sIHByZXBhcmVUcmFuc2FjdGlvbiwKICAgICAgICAgICAgICAgICAgICAgICAgICAgIGdldENvbnRyYWN0RXZlbnRzLCB0cmFuc2ZlckV2ZW50LAogICAgICAgICAgICAgICAgICAgICAgICAgICAgZ2V0UnBjQ2xpZW50LCBldGhHZXRCbG9ja0J5TnVtYmVyLAogICAgICAgICAgICAgICAgICAgICAgICAgICAgZXRoQ2hhaW4sIGJzY0NoYWluIH0KICAgICAgICAgICAgICAgICAgICAgICAgICBUaGUgbGFzdCBmb3VyIGFyZSB0aGUgc3RhdGVtZW50IHJlYWRzOgogICAgICAgICAgICAgICAgICAgICAgICAgIGdldENvbnRyYWN0RXZlbnRzIChmcm9tIHRoZSBtYWluIGVudHJ5KQogICAgICAgICAgICAgICAgICAgICAgICAgIHdpdGggdGhlIEVSQy0yMCB0cmFuc2ZlckV2ZW50IChmcm9tIHRoZQogICAgICAgICAgICAgICAgICAgICAgICAgIGV4dGVuc2lvbnMvZXJjMjAgZW50cnkpIGxpc3RzIGEgdG9rZW4ncwogICAgICAgICAgICAgICAgICAgICAgICAgIFRyYW5zZmVyIGV2ZW50cywgYW5kIGdldFJwY0NsaWVudCArCiAgICAgICAgICAgICAgICAgICAgICAgICAgZXRoR2V0QmxvY2tCeU51bWJlciAoZnJvbSB0aGUgcnBjIGVudHJ5KQogICAgICAgICAgICAgICAgICAgICAgICAgIHJlYWQgYSBibG9jaydzIHRpbWVzdGFtcCDigJQgdG9nZXRoZXIgdGhleQogICAgICAgICAgICAgICAgICAgICAgICAgIGxldCBhIGhvc3QgcGFnZSBsaXN0IHRoZSBjb25uZWN0ZWQKICAgICAgICAgICAgICAgICAgICAgICAgICB3YWxsZXQncyBvd24gdG9rZW4gbW92ZW1lbnRzIHdpdGggZGF0ZXMsCiAgICAgICAgICAgICAgICAgICAgICAgICAgdGhyb3VnaCB0aGUgc2FtZSBjbGllbnQgYW5kIGNoYWlucyBhcwogICAgICAgICAgICAgICAgICAgICAgICAgIHRoZSBiYWxhbmNlIHJlYWRzLgogICAgIGxpbmtQcm9maWxlKHN0cmF0ZWd5LCBleHRyYT8pCiAgICAgICAgICAgICAgICAgICAgICAgICAgbGluayBhIG5ldyBzaWduLWluIG1ldGhvZCAoVGhpcmRXZWIncwogICAgICAgICAgICAgICAgICAgICAgICAgIGRvY3VtZW50ZWQgbGlua1Byb2ZpbGUpIHRvIHRoZSBjb25uZWN0ZWQKICAgICAgICAgICAgICAgICAgICAgICAgICBpbi1hcHAgd2FsbGV0LCBzbyB0aGF0IG1ldGhvZCBjYW4gdGhlbgogICAgICAgICAgICAgICAgICAgICAgICAgIHNpZ24gaW50byB0aGUgc2FtZSB3YWxsZXQg4oCUIHRoZSByZWNvdmVyeSAvCiAgICAgICAgICAgICAgICAgICAgICAgICAgYmFja3VwIG1lY2hhbmlzbSBpbi1hcHAgd2FsbGV0cyBzdXBwb3J0LgogICAgICAgICAgICAgICAgICAgICAgICAgIGV4dHJhIGlzIG1lcmdlZCBpbnRvIHRoZSBsaW5rIGFyZ3VtZW50cwogICAgICAgICAgICAgICAgICAgICAgICAgIChlLmcuIHsgdHlwZTogInNpZ24tdXAiIH0gZm9yIGEgcGFzc2tleSkuCiAgICAgZ2V0UHJvZmlsZXMoKSAgICAgICAgUHJvbWlzZSBmb3IgdGhlIHByb2ZpbGVzIGxpbmtlZCB0byB0aGUKICAgICAgICAgICAgICAgICAgICAgICAgICBjb25uZWN0ZWQgaW4tYXBwIHdhbGxldCwgb3IgbnVsbCB3aGVuIHRoZQogICAgICAgICAgICAgICAgICAgICAgICAgIFNESyBsb2FkIGRvZXMgbm90IHByb3ZpZGUgaXQuCiAgICAgZ2V0QWRkcmVzcygpICAgICAgICAgY29ubmVjdGVkIHdhbGxldCBhZGRyZXNzLCBvciBudWxsCiAgICAgZ2V0QWNjb3VudCgpICAgICAgICAgY29ubmVjdGVkIGFjY291bnQgb2JqZWN0LCBvciBudWxsCiAgICAgZ2V0V2FsbGV0KCkgICAgICAgICAgdGhlIGFjdGl2ZSB3YWxsZXQgKGV4dGVybmFsIGZpcnN0KSwgb3IgbnVsbAogICAgIGdldFdhbGxldE5hbWUoKSAgICAgIHRoZSB3YWxsZXQgYXBwIHRoZSBtZW1iZXIgY29ubmVjdGVkIHdpdGgg4oCUCiAgICAgICAgICAgICAgICAgICAgICAgICAgIk1ldGFNYXNrIiwgIkNvaW5iYXNlIFdhbGxldCIsICJUcnVzdCBXYWxsZXQiLAogICAgICAgICAgICAgICAgICAgICAgICAgIG9yICJSb2Jpbmhvb2QgV2FsbGV0IiBmb3IgYW4gZXh0ZXJuYWwgd2FsbGV0LAogICAgICAgICAgICAgICAgICAgICAgICAgICJXYWxsZXQgQ29ubmVjdCIgZm9yIGEgZ2VuZXJpYyBXYWxsZXRDb25uZWN0CiAgICAgICAgICAgICAgICAgICAgICAgICAgY29ubmVjdGlvbiwgIlRoaXJkV2ViIFdhbGxldCIgZm9yIHRoZSBpbi1hcHAKICAgICAgICAgICAgICAgICAgICAgICAgICB3YWxsZXQg4oCUIG9yIG51bGwgd2hlbiBubyB3YWxsZXQgaXMgY29ubmVjdGVkLiBUaGlzIGlzIHRoZSBodW1hbi1yZWFkYWJsZSBsYWJlbCB0aGUKICAgICAgICAgICAgICAgICAgICAgICAgICBob3N0IGFwcCBzaG93cyBpbnN0ZWFkIG9mIHRoZSBoZXggYWRkcmVzcy4KICAgICBnZXRXYWxsZXRJZCgpICAgICAgICB0aGUgY29ubmVjdGVkIHdhbGxldCdzIFRoaXJkV2ViIElELCBvciBudWxsCiAgICAgdHJ1bmNhdGVBZGRyZXNzKGEpICAgYW4gYWRkcmVzcyBzaG9ydGVuZWQgdG8gMTAgY2hhcmFjdGVycyBvZiB0aGUKICAgICAgICAgICAgICAgICAgICAgICAgICBhZGRyZXNzIGl0c2VsZjogdGhlIGZpcnN0IDYsIGFuIGVsbGlwc2lzLCBhbmQKICAgICAgICAgICAgICAgICAgICAgICAgICB0aGUgbGFzdCA0IChlLmcuIDB4NjhhMOKApjQ2RjIpCiAgICAgb25Db25uZWN0KGZuKSAgICAgICAgcmVnaXN0ZXIgYSBjYWxsYmFjayBydW4gYWZ0ZXIgZXZlcnkgY29tcGxldGVkCiAgICAgICAgICAgICAgICAgICAgICAgICAgY29ubmVjdGlvbiwgY2FsbGVkIGFzIGZuKGFkZHJlc3MsIHdhbGxldE5hbWUpLgogICAgICAgICAgICAgICAgICAgICAgICAgIFJlZ2lzdGVyIGJlZm9yZSB0aGUgbWVtYmVyIGNvbm5lY3RzLiBUaGlzIGlzCiAgICAgICAgICAgICAgICAgICAgICAgICAgaG93IGEgaG9zdCBhcHAgKEx1eGVWYXVsdCwgb3IgTUFQJ3MgU2VjdXJlCiAgICAgICAgICAgICAgICAgICAgICAgICAgQ29ubmVjdCBidXR0b24pIHJlY2VpdmVzIHRoZSBzaWduZWQtaW4gYWRkcmVzcwogICAgICAgICAgICAgICAgICAgICAgICAgIGFuZCB0aGUgd2FsbGV0IGFwcCBpdCBjYW1lIGZyb20uCiAgIEEgY29tcGxldGVkIGNvbm5lY3Rpb24gY2xvc2VzIHRoZSBzaGVldCBhbmQgcnVucyB0aGUgb25Db25uZWN0CiAgIGNhbGxiYWNrcyB3aXRoIHRoZSB3YWxsZXQgYWRkcmVzcy4gSWYgdGhlIFNESyBjYW5ub3QgcnVuIHdoZXJlIHRoZQogICBwYWdlIGlzIGVtYmVkZGVkIChpdHMgT0F1dGggcG9wdXAgLyBzaWduLWluIHdpbmRvdywgb3IgdGhlIGV4dGVybmFsCiAgIHdhbGxldCdzIG93biB3aW5kb3csIGJsb2NrZWQpLCB0aGUgc2hlZXQgc2F5cyBzbyBwbGFpbmx5IGFuZCBub3RoaW5nCiAgIGlzIGZha2VkIGFzIGNvbm5lY3RlZC4KCiAgIE9ORSBDT05ORUNUSU9OLCBIRUxECiAgIFRoZSBtZW1iZXIgc2lnbnMgaW4gb25jZSwgYXQgdGhlIGJlZ2lubmluZy4gVGhlIGNvbm5lY3Rpb24gaXMKICAgc3RhdGljIGZyb20gdGhlbiBvbjogYSBbZGF0YS10dy1jb25uZWN0XSBjb250cm9sIHRhcHBlZCB3aGlsZSBhCiAgIHdhbGxldCBpcyBhbHJlYWR5IGNvbm5lY3RlZCBkb2VzIE5PVCByZW9wZW4gdGhlIGNvbm5lY3Qgc2hlZXQg4oCUCiAgIHRoZSBhY3Rpb24gaXQgYmVsb25ncyB0byBydW5zIGZyb20gdGhlIGVzdGFibGlzaGVkIGNvbm5lY3Rpb24uCiAgIFRoZSBzaGVldCBvcGVucyBvbmx5IHdoZW4gbm8gd2FsbGV0IGlzIGNvbm5lY3RlZC4KCiAgIFNNQVJUIEFDQ09VTlQgUFJFRkVSRU5DRQogICBUaGUgaG9zdCBwYWdlIHN0b3JlcyBvbmUgc2hhcmVkIHByZWZlcmVuY2UgaW4gbG9jYWxTdG9yYWdlCiAgIHVuZGVyICJsdXhldmF1bHQtc21hcnQtYWNjb3VudCIgKCJvbiIgLyAib2ZmIjsgb2ZmIGJ5IGRlZmF1bHQsCiAgIHNvIGNvbm5lY3Rpb25zIHJ1biBleGFjdGx5IGFzIGFib3ZlIHVudGlsIHRoZSBtZW1iZXIgdHVybnMgaXQKICAgb24gaW4gU2V0dGluZ3Mgb3IgTW9uZXkpLiBUaGlzIGhvb2sgcmVhZHMgdGhhdCBzYW1lIGtleSBhdAogICBjb25uZWN0IHRpbWUuIFdoaWxlIGl0IGlzIG9uLCB0aGUgY29ubmVjdGlvbiBpcyBtYWRlIGFzIGEKICAgVGhpcmRXZWIgc21hcnQgYWNjb3VudCBvbiBCTkIgU21hcnQgQ2hhaW4gKGNoYWluIElEIDU2KSB3aXRoCiAgIGdhcyBzcG9uc29yZWQgdGhyb3VnaCB0aGUgVGhpcmRXZWIgcHJvamVjdAogICAoc3BvbnNvckdhczogdHJ1ZSk6IHRoZSBpbi1hcHAgd2FsbGV0IHRocm91Z2ggaXRzIGRvY3VtZW50ZWQKICAgc21hcnRBY2NvdW50IGNyZWF0aW9uIG9wdGlvbiwgYW5kIGFuIGV4dGVybmFsIHdhbGxldCBieQogICB3cmFwcGluZyBpdHMgY29ubmVjdGVkIGFjY291bnQgaW4gdGhlIFNESydzIHNtYXJ0V2FsbGV0LgogICBUaGUgcHJlZmVyZW5jZSBhcHBsaWVzIGF0IGNvbm5lY3QgdGltZSBvbmx5IOKAlCB0b2dnbGluZyBpdAogICBuZXZlciBjaGFuZ2VzIGEgY29ubmVjdGlvbiBhbHJlYWR5IGhlbGQ7IGl0IHRha2VzIGVmZmVjdCB0aGUKICAgbmV4dCB0aW1lIHRoZSBtZW1iZXIgY29ubmVjdHMuIHNtYXJ0QWNjb3VudEVuYWJsZWQoKSBvbiB0aGUKICAgcmV0dXJuZWQgaW50ZXJmYWNlIHJlcG9ydHMgdGhlIHByZWZlcmVuY2UgYXMgcmVhZCBoZXJlLgoKICAgQkFDSy1DT01QQVRJQklMSVRZCiAgIHdpbmRvdy5MdXhlVmF1bHRUaGlyZHdlYiBpcyBrZXB0IGFzIGFuIGFsaWFzIG9mIHRoaXMgc2FtZSBvYmplY3QuCiAgID09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0gKi8Kd2luZG93LlRoaXJkd2ViQ29ubmVjdEhvb2sgPSAoZnVuY3Rpb24gKCkgewogIHZhciBDTElFTlRfSUQgPSAnZGJjNDNmNGQyYmJkOWVkZTI0ZmU0YjRhMGNkNmVhOTknOwogIHZhciBUV19WRVJTSU9OID0gJzUuMTAzLjAnOwogIHZhciBUV19CQVNFID0gJ2h0dHBzOi8vZXNtLnNoL3RoaXJkd2ViQCcgKyBUV19WRVJTSU9OOwogIHZhciBDSEFJTl9JRF9FVEhFUkVVTSA9IDE7CiAgdmFyIENIQUlOX0lEX0JTQyA9IDU2OwoKICB2YXIgc2RrUHJvbWlzZSA9IG51bGw7CiAgdmFyIHdhbGxldCA9IG51bGw7CiAgdmFyIGV4dFdhbGxldCA9IG51bGw7CiAgdmFyIHNtYXJ0V2FsbGV0SW5zdGFuY2UgPSBudWxsOwogIHZhciBpbkFwcFNtYXJ0TW9kZSA9IGZhbHNlOwogIHZhciBhY2NvdW50ID0gbnVsbDsKICB2YXIgYWN0aXZlV2FsbGV0TmFtZSA9IG51bGw7CiAgdmFyIGFjdGl2ZVdhbGxldElkID0gbnVsbDsKICB2YXIgY29udGV4dExhYmVsID0gJyc7CiAgdmFyIGNvbm5lY3RDYWxsYmFja3MgPSBbXTsKCiAgLyogV2FsbGV0IGFwcCBsYWJlbHMgYnkgVGhpcmRXZWIgd2FsbGV0IElEIOKAlCB0aGUgbmFtZSBvZiB0aGUgYXBwCiAgICAgdGhlIG1lbWJlciBjb25uZWN0ZWQgd2l0aCwgc2hvd24gaW4gcGxhY2Ugb2YgdGhlIGhleCBhZGRyZXNzLiAqLwogIHZhciBXQUxMRVRfTkFNRVMgPSB7CiAgICAnaW8ubWV0YW1hc2snOiAnTWV0YU1hc2snLAogICAgJ2NvbS5jb2luYmFzZS53YWxsZXQnOiAnQ29pbmJhc2UgV2FsbGV0JywKICAgICdjb20udHJ1c3R3YWxsZXQuYXBwJzogJ1RydXN0IFdhbGxldCcsCiAgICAnY29tLnJvYmluaG9vZC53YWxsZXQnOiAnUm9iaW5ob29kIFdhbGxldCcsCiAgICAnd2FsbGV0Q29ubmVjdCc6ICdXYWxsZXQgQ29ubmVjdCcsCiAgICAnaW5BcHBXYWxsZXQnOiAnVGhpcmRXZWIgV2FsbGV0JwogIH07CgogIC8qIFRoZSBzaGFyZWQgc21hcnQtYWNjb3VudCBwcmVmZXJlbmNlLCBzdG9yZWQgYnkgdGhlIGhvc3QKICAgICBwYWdlIHVuZGVyIHRoaXMga2V5ICgib24iIC8gIm9mZiIpLiBSZWFkIGF0IGNvbm5lY3QgdGltZQogICAgIG9ubHk7IGFueXRoaW5nIG90aGVyIHRoYW4gIm9uIiDigJQgaW5jbHVkaW5nIHN0b3JhZ2UgYmVpbmcKICAgICB1bmF2YWlsYWJsZSDigJQgbWVhbnMgb2ZmLCBhbmQgY29ubmVjdGlvbnMgcnVuIGV4YWN0bHkgYXMKICAgICB0aGV5IGRpZCBiZWZvcmUgdGhlIHByZWZlcmVuY2UgZXhpc3RlZC4gKi8KICB2YXIgU01BUlRfQUNDT1VOVF9LRVkgPSAnbHV4ZXZhdWx0LXNtYXJ0LWFjY291bnQnOwogIGZ1bmN0aW9uIHNtYXJ0QWNjb3VudEVuYWJsZWQoKSB7CiAgICB0cnkgewogICAgICByZXR1cm4gd2luZG93LmxvY2FsU3RvcmFnZS5nZXRJdGVtKFNNQVJUX0FDQ09VTlRfS0VZKSA9PT0gJ29uJzsKICAgIH0gY2F0Y2ggKGUpIHsgcmV0dXJuIGZhbHNlOyB9CiAgfQoKICAvKiBTaG9ydGVuIGFuIGFkZHJlc3MgdG8gMTAgY2hhcmFjdGVycyBvZiB0aGUgYWRkcmVzcyBpdHNlbGY6CiAgICAgdGhlIGZpcnN0IDYsIGFuIGVsbGlwc2lzLCBhbmQgdGhlIGxhc3QgNC4gKi8KICBmdW5jdGlvbiB0cnVuY2F0ZUFkZHJlc3MoYWRkcmVzcykgewogICAgaWYgKCFhZGRyZXNzKSByZXR1cm4gbnVsbDsKICAgIHJldHVybiBhZGRyZXNzLmxlbmd0aCA+IDEyCiAgICAgID8gYWRkcmVzcy5zbGljZSgwLCA2KSArICdcdTIwMjYnICsgYWRkcmVzcy5zbGljZSgtNCkKICAgICAgOiBhZGRyZXNzOwogIH0KCiAgdmFyIGJhY2tkcm9wLCBzaGVldCwgc3RhdHVzRWwsIGVtYWlsSW5wdXQsIGNvZGVGaWVsZCwKICAgICAgY29kZUFjdGlvbnMsIGNvZGVJbnB1dDsKCiAgZnVuY3Rpb24gc2V0U3RhdHVzKG1zZywgaXNFcnJvcikgewogICAgaWYgKCFzdGF0dXNFbCkgcmV0dXJuOwogICAgaWYgKCFtc2cpIHsgc3RhdHVzRWwuaGlkZGVuID0gdHJ1ZTsgc3RhdHVzRWwudGV4dENvbnRlbnQgPSAnJzsgcmV0dXJuOyB9CiAgICBzdGF0dXNFbC5oaWRkZW4gPSBmYWxzZTsKICAgIHN0YXR1c0VsLnRleHRDb250ZW50ID0gbXNnOwogICAgc3RhdHVzRWwuY2xhc3NMaXN0LnRvZ2dsZSgnaXMtZXJyb3InLCAhIWlzRXJyb3IpOwogIH0KICBmdW5jdGlvbiBzZXRCdXN5KGJ1c3kpIHsKICAgIGlmICghc2hlZXQpIHJldHVybjsKICAgIEFycmF5LnByb3RvdHlwZS5mb3JFYWNoLmNhbGwoCiAgICAgIHNoZWV0LnF1ZXJ5U2VsZWN0b3JBbGwoJy50dy1idG4nKSwKICAgICAgZnVuY3Rpb24gKGJ0bikgeyBidG4uZGlzYWJsZWQgPSBidXN5OyB9CiAgICApOwogIH0KCiAgLyogTG9hZCB0aGUgU0RLJ3MgRVMgbW9kdWxlcyBmcm9tIGl0cyBDRE4gYnVpbGQsIG9uY2UuCiAgICAgaW5BcHBXYWxsZXQgYW5kIGNyZWF0ZVdhbGxldCBhcmUgZXhwb3J0ZWQgZnJvbSB0aGUgbWFpbgogICAgIGVudHJ5OyB0aGUgaW4tYXBwIGhlbHBlcnMgKHByZUF1dGhlbnRpY2F0ZSwKICAgICBoYXNTdG9yZWRQYXNza2V5KSBjb21lIGZyb20gdGhlIHdhbGxldHMvaW4tYXBwIGVudHJ5LiAqLwogIGZ1bmN0aW9uIGxvYWRTZGsoKSB7CiAgICBpZiAoc2RrUHJvbWlzZSkgcmV0dXJuIHNka1Byb21pc2U7CiAgICBzZGtQcm9taXNlID0gKGFzeW5jIGZ1bmN0aW9uICgpIHsKICAgICAgdmFyIGNvcmUgPSBhd2FpdCBpbXBvcnQoVFdfQkFTRSk7CiAgICAgIHZhciBpbkFwcFdhbGxldCA9IGNvcmUuaW5BcHBXYWxsZXQ7CiAgICAgIHZhciBjcmVhdGVXYWxsZXQgPSBjb3JlLmNyZWF0ZVdhbGxldDsKICAgICAgaWYgKCFpbkFwcFdhbGxldCB8fCAhY3JlYXRlV2FsbGV0KSB7CiAgICAgICAgdmFyIHdhbGxldHNNb2QgPSBhd2FpdCBpbXBvcnQoVFdfQkFTRSArICcvd2FsbGV0cycpOwogICAgICAgIGluQXBwV2FsbGV0ID0gaW5BcHBXYWxsZXQgfHwgd2FsbGV0c01vZC5pbkFwcFdhbGxldDsKICAgICAgICBjcmVhdGVXYWxsZXQgPSBjcmVhdGVXYWxsZXQgfHwgd2FsbGV0c01vZC5jcmVhdGVXYWxsZXQ7CiAgICAgIH0KICAgICAgdmFyIHByZUF1dGhlbnRpY2F0ZSA9IGNvcmUucHJlQXV0aGVudGljYXRlIHx8IG51bGw7CiAgICAgIHZhciBoYXNTdG9yZWRQYXNza2V5ID0gY29yZS5oYXNTdG9yZWRQYXNza2V5IHx8IG51bGw7CiAgICAgIGlmICghcHJlQXV0aGVudGljYXRlIHx8ICFoYXNTdG9yZWRQYXNza2V5KSB7CiAgICAgICAgdHJ5IHsKICAgICAgICAgIHZhciBpbkFwcE1vZCA9IGF3YWl0IGltcG9ydChUV19CQVNFICsgJy93YWxsZXRzL2luLWFwcCcpOwogICAgICAgICAgcHJlQXV0aGVudGljYXRlID0gcHJlQXV0aGVudGljYXRlIHx8IGluQXBwTW9kLnByZUF1dGhlbnRpY2F0ZTsKICAgICAgICAgIGhhc1N0b3JlZFBhc3NrZXkgPSBoYXNTdG9yZWRQYXNza2V5IHx8IGluQXBwTW9kLmhhc1N0b3JlZFBhc3NrZXk7CiAgICAgICAgfSBjYXRjaCAoZSkgeyAvKiBzb2NpYWwgT0F1dGggYmVsb3cgZG9lcyBub3QgbmVlZCB0aGVtICovIH0KICAgICAgfQogICAgICAvKiBQcm9maWxlIGxpbmtpbmcgKGxpbmtQcm9maWxlIC8gZ2V0UHJvZmlsZXMg4oCUIHRoZSBpbi1hcHAKICAgICAgICAgd2FsbGV0J3MgZG9jdW1lbnRlZCB3YXkgdG8gYWRkIGEgc2lnbi1pbiBtZXRob2QgdGhhdCBjYW4KICAgICAgICAgdGhlbiByZWNvdmVyIHRoZSBzYW1lIHdhbGxldCkgYW5kIHRoZSB0cmFuc2FjdGlvbiBoZWxwZXJzCiAgICAgICAgIChwcmVwYXJlQ29udHJhY3RDYWxsIC8gc2VuZFRyYW5zYWN0aW9uIC8gcHJlcGFyZVRyYW5zYWN0aW9uCiAgICAgICAgIOKAlCB1c2VkIGJ5IHRoZSBob3N0IHBhZ2UgdG8gc2lnbiBhbmQgc3VibWl0IHRyYW5zZmVycyBmcm9tCiAgICAgICAgIHRoZSBjb25uZWN0ZWQgYWNjb3VudCkuIEVhY2ggaXMgcmVzb2x2ZWQgZnJvbSB0aGUgbWFpbgogICAgICAgICBlbnRyeSBmaXJzdCwgdGhlbiBmcm9tIGl0cyBzdWJtb2R1bGUgZW50cnk7IGFueSB0aGF0IHRoZQogICAgICAgICBTREsgbG9hZCBkb2VzIG5vdCBwcm92aWRlIHN0YXlzIG51bGwgYW5kIHRoZSBjYWxsZXIgc2F5cwogICAgICAgICBzbyBwbGFpbmx5IGluc3RlYWQgb2YgZmFraW5nIHRoZSBzdGVwLiAqLwogICAgICB2YXIgbGlua1Byb2ZpbGVGbiA9IGNvcmUubGlua1Byb2ZpbGUgfHwgbnVsbDsKICAgICAgdmFyIGdldFByb2ZpbGVzRm4gPSBjb3JlLmdldFByb2ZpbGVzIHx8IG51bGw7CiAgICAgIGlmICghbGlua1Byb2ZpbGVGbiB8fCAhZ2V0UHJvZmlsZXNGbikgewogICAgICAgIHRyeSB7CiAgICAgICAgICB2YXIgd2FsbGV0c0xpbmtNb2QgPSBhd2FpdCBpbXBvcnQoVFdfQkFTRSArICcvd2FsbGV0cycpOwogICAgICAgICAgbGlua1Byb2ZpbGVGbiA9IGxpbmtQcm9maWxlRm4gfHwgd2FsbGV0c0xpbmtNb2QubGlua1Byb2ZpbGUgfHwgbnVsbDsKICAgICAgICAgIGdldFByb2ZpbGVzRm4gPSBnZXRQcm9maWxlc0ZuIHx8IHdhbGxldHNMaW5rTW9kLmdldFByb2ZpbGVzIHx8IG51bGw7CiAgICAgICAgfSBjYXRjaCAoZSkgeyAvKiBsaW5raW5nIHVuYXZhaWxhYmxlIGluIHRoaXMgbG9hZCAqLyB9CiAgICAgIH0KICAgICAgLyogU21hcnQgd2FsbGV0IGNvbnN0cnVjdG9yICh0aGUgU0RLJ3Mgc21hcnRXYWxsZXQpOiB1c2VkCiAgICAgICAgIG9ubHkgd2hpbGUgdGhlIHNtYXJ0LWFjY291bnQgcHJlZmVyZW5jZSBpcyBvbiwgdG8gd3JhcAogICAgICAgICBhbiBleHRlcm5hbCB3YWxsZXQncyBjb25uZWN0ZWQgYWNjb3VudCBhcyBhIHNwb25zb3JlZAogICAgICAgICBzbWFydCBhY2NvdW50LiBSZXNvbHZlZCBmcm9tIHRoZSBtYWluIGVudHJ5IGZpcnN0LCB0aGVuCiAgICAgICAgIHRoZSB3YWxsZXRzIGVudHJpZXM7IHN0YXlzIG51bGwgd2hlbiB0aGUgbG9hZCBkb2VzIG5vdAogICAgICAgICBwcm92aWRlIGl0LCBhbmQgYW4gZXh0ZXJuYWwgY29ubmVjdGlvbiB3aXRoIHRoZQogICAgICAgICBwcmVmZXJlbmNlIG9uIHRoZW4gc2F5cyBzbyBwbGFpbmx5IGluc3RlYWQgb2Ygc2lsZW50bHkKICAgICAgICAgY29ubmVjdGluZyBhcyBhIHBsYWluIGFjY291bnQuICovCiAgICAgIHZhciBzbWFydFdhbGxldEZuID0gY29yZS5zbWFydFdhbGxldCB8fCBudWxsOwogICAgICBpZiAoIXNtYXJ0V2FsbGV0Rm4pIHsKICAgICAgICB0cnkgewogICAgICAgICAgdmFyIHdhbGxldHNTbWFydE1vZCA9IGF3YWl0IGltcG9ydChUV19CQVNFICsgJy93YWxsZXRzJyk7CiAgICAgICAgICBzbWFydFdhbGxldEZuID0gd2FsbGV0c1NtYXJ0TW9kLnNtYXJ0V2FsbGV0IHx8IG51bGw7CiAgICAgICAgfSBjYXRjaCAoZSkgeyAvKiBzbWFydCB3YWxsZXRzIHVuYXZhaWxhYmxlIGluIHRoaXMgbG9hZCAqLyB9CiAgICAgIH0KICAgICAgaWYgKCFzbWFydFdhbGxldEZuKSB7CiAgICAgICAgdHJ5IHsKICAgICAgICAgIHZhciBzbWFydE1vZCA9IGF3YWl0IGltcG9ydChUV19CQVNFICsgJy93YWxsZXRzL3NtYXJ0Jyk7CiAgICAgICAgICBzbWFydFdhbGxldEZuID0gc21hcnRNb2Quc21hcnRXYWxsZXQgfHwgbnVsbDsKICAgICAgICB9IGNhdGNoIChlKSB7IC8qIHNtYXJ0IHdhbGxldHMgdW5hdmFpbGFibGUgaW4gdGhpcyBsb2FkICovIH0KICAgICAgfQogICAgICB2YXIgcHJlcGFyZUNvbnRyYWN0Q2FsbEZuID0gY29yZS5wcmVwYXJlQ29udHJhY3RDYWxsIHx8IG51bGw7CiAgICAgIHZhciBzZW5kVHJhbnNhY3Rpb25GbiA9IGNvcmUuc2VuZFRyYW5zYWN0aW9uIHx8IG51bGw7CiAgICAgIHZhciBwcmVwYXJlVHJhbnNhY3Rpb25GbiA9IGNvcmUucHJlcGFyZVRyYW5zYWN0aW9uIHx8IG51bGw7CiAgICAgIGlmICghcHJlcGFyZUNvbnRyYWN0Q2FsbEZuIHx8ICFzZW5kVHJhbnNhY3Rpb25GbikgewogICAgICAgIHRyeSB7CiAgICAgICAgICB2YXIgdHhNb2QgPSBhd2FpdCBpbXBvcnQoVFdfQkFTRSArICcvdHJhbnNhY3Rpb25zJyk7CiAgICAgICAgICBwcmVwYXJlQ29udHJhY3RDYWxsRm4gPSBwcmVwYXJlQ29udHJhY3RDYWxsRm4gfHwgdHhNb2QucHJlcGFyZUNvbnRyYWN0Q2FsbCB8fCBudWxsOwogICAgICAgICAgc2VuZFRyYW5zYWN0aW9uRm4gPSBzZW5kVHJhbnNhY3Rpb25GbiB8fCB0eE1vZC5zZW5kVHJhbnNhY3Rpb24gfHwgbnVsbDsKICAgICAgICAgIHByZXBhcmVUcmFuc2FjdGlvbkZuID0gcHJlcGFyZVRyYW5zYWN0aW9uRm4gfHwgdHhNb2QucHJlcGFyZVRyYW5zYWN0aW9uIHx8IG51bGw7CiAgICAgICAgfSBjYXRjaCAoZSkgeyAvKiB0cmFuc2ZlcnMgdW5hdmFpbGFibGUgaW4gdGhpcyBsb2FkICovIH0KICAgICAgfQogICAgICAvKiBTdGF0ZW1lbnQgcmVhZHMgKGdldENvbnRyYWN0RXZlbnRzIGZyb20gdGhlIG1haW4KICAgICAgICAgZW50cnksIHRoZSBFUkMtMjAgdHJhbnNmZXJFdmVudCBmcm9tIHRoZQogICAgICAgICBleHRlbnNpb25zL2VyYzIwIGVudHJ5LCBhbmQgdGhlIGJsb2NrIHJlYWRzCiAgICAgICAgIGdldFJwY0NsaWVudCAvIGV0aF9nZXRCbG9ja0J5TnVtYmVyIGZyb20gdGhlIHJwYwogICAgICAgICBlbnRyeSk6IHRoZSBob3N0IHBhZ2UgdXNlcyB0aGVtIHRvIGxpc3QgdGhlIGNvbm5lY3RlZAogICAgICAgICB3YWxsZXQncyBvd24gdG9rZW4gbW92ZW1lbnRzLCB3aXRoIGRhdGVzLCB0aHJvdWdoCiAgICAgICAgIHRoaXMgc2FtZSBjbGllbnQuIFJlc29sdmVkIHdpdGggdGhlIHNhbWUKICAgICAgICAgbWFpbi1lbnRyeS1maXJzdCBwYXR0ZXJuOyBhbnkgdGhlIFNESyBsb2FkIGRvZXMgbm90CiAgICAgICAgIHByb3ZpZGUgc3RheXMgbnVsbCBhbmQgdGhlIGNhbGxlciBzYXlzIHNvIHBsYWlubHkKICAgICAgICAgaW5zdGVhZCBvZiBmYWtpbmcgYSBzdGF0ZW1lbnQuICovCiAgICAgIHZhciBnZXRDb250cmFjdEV2ZW50c0ZuID0gY29yZS5nZXRDb250cmFjdEV2ZW50cyB8fCBudWxsOwogICAgICB2YXIgdHJhbnNmZXJFdmVudEZuID0gY29yZS50cmFuc2ZlckV2ZW50IHx8IG51bGw7CiAgICAgIGlmICghdHJhbnNmZXJFdmVudEZuKSB7CiAgICAgICAgdHJ5IHsKICAgICAgICAgIHZhciBlcmMyME1vZCA9IGF3YWl0IGltcG9ydChUV19CQVNFICsgJy9leHRlbnNpb25zL2VyYzIwJyk7CiAgICAgICAgICB0cmFuc2ZlckV2ZW50Rm4gPSBlcmMyME1vZC50cmFuc2ZlckV2ZW50IHx8IG51bGw7CiAgICAgICAgfSBjYXRjaCAoZSkgeyAvKiBzdGF0ZW1lbnQgcmVhZHMgdW5hdmFpbGFibGUgaW4gdGhpcyBsb2FkICovIH0KICAgICAgfQogICAgICB2YXIgZ2V0UnBjQ2xpZW50Rm4gPSBjb3JlLmdldFJwY0NsaWVudCB8fCBudWxsOwogICAgICB2YXIgZXRoR2V0QmxvY2tCeU51bWJlckZuID0gY29yZS5ldGhfZ2V0QmxvY2tCeU51bWJlciB8fCBudWxsOwogICAgICBpZiAoIWdldFJwY0NsaWVudEZuIHx8ICFldGhHZXRCbG9ja0J5TnVtYmVyRm4pIHsKICAgICAgICB0cnkgewogICAgICAgICAgdmFyIHJwY01vZCA9IGF3YWl0IGltcG9ydChUV19CQVNFICsgJy9ycGMnKTsKICAgICAgICAgIGdldFJwY0NsaWVudEZuID0gZ2V0UnBjQ2xpZW50Rm4gfHwgcnBjTW9kLmdldFJwY0NsaWVudCB8fCBudWxsOwogICAgICAgICAgZXRoR2V0QmxvY2tCeU51bWJlckZuID0gZXRoR2V0QmxvY2tCeU51bWJlckZuIHx8IHJwY01vZC5ldGhfZ2V0QmxvY2tCeU51bWJlciB8fCBudWxsOwogICAgICAgIH0gY2F0Y2ggKGUpIHsgLyogYmxvY2sgcmVhZHMgdW5hdmFpbGFibGUgaW4gdGhpcyBsb2FkICovIH0KICAgICAgfQogICAgICBpZiAoIWNvcmUuY3JlYXRlVGhpcmR3ZWJDbGllbnQgfHwgIWluQXBwV2FsbGV0KSB7CiAgICAgICAgdGhyb3cgbmV3IEVycm9yKCdUaGlyZFdlYiBTREsgZGlkIG5vdCBsb2FkIGFzIGV4cGVjdGVkLicpOwogICAgICB9CiAgICAgIC8qIENoYWluczogZXZlcnl0aGluZyBjb25uZWN0cyB0aHJvdWdoIEV0aGVyZXVtIG1haW5uZXQKICAgICAgICAgKGNoYWluIElEIDEpIGZpcnN0LCB0aGVuIHJvbGxzIHRvIEJOQiBTbWFydCBDaGFpbgogICAgICAgICAoY2hhaW4gNTYpLiBQcmVmZXIgdGhlIFNESydzIG93biBjaGFpbiBkZWZpbml0aW9uczsKICAgICAgICAgZmFsbCBiYWNrIHRvIGRlZmluZUNoYWluIGJ5IElEIHNvIHRoZSByb2xsIHN0aWxsIHJ1bnMuICovCiAgICAgIHZhciBldGhDaGFpbiA9IG51bGwsIGJzY0NoYWluID0gbnVsbDsKICAgICAgdHJ5IHsKICAgICAgICB2YXIgY2hhaW5zTW9kID0gYXdhaXQgaW1wb3J0KFRXX0JBU0UgKyAnL2NoYWlucycpOwogICAgICAgIGV0aENoYWluID0gY2hhaW5zTW9kLmV0aGVyZXVtIHx8IG51bGw7CiAgICAgICAgYnNjQ2hhaW4gPSBjaGFpbnNNb2QuYnNjIHx8IG51bGw7CiAgICAgIH0gY2F0Y2ggKGUpIHsgLyogZGVmaW5lQ2hhaW4gZmFsbGJhY2sgYmVsb3cgKi8gfQogICAgICBpZiAoIWV0aENoYWluICYmIGNvcmUuZGVmaW5lQ2hhaW4pIGV0aENoYWluID0gY29yZS5kZWZpbmVDaGFpbih7IGlkOiBDSEFJTl9JRF9FVEhFUkVVTSB9KTsKICAgICAgaWYgKCFic2NDaGFpbiAmJiBjb3JlLmRlZmluZUNoYWluKSBic2NDaGFpbiA9IGNvcmUuZGVmaW5lQ2hhaW4oeyBpZDogQ0hBSU5fSURfQlNDIH0pOwogICAgICBpZiAoIWV0aENoYWluKSBldGhDaGFpbiA9IHsgaWQ6IENIQUlOX0lEX0VUSEVSRVVNIH07CiAgICAgIGlmICghYnNjQ2hhaW4pIGJzY0NoYWluID0geyBpZDogQ0hBSU5fSURfQlNDIH07CiAgICAgIHJldHVybiB7CiAgICAgICAgY2xpZW50OiBjb3JlLmNyZWF0ZVRoaXJkd2ViQ2xpZW50KHsgY2xpZW50SWQ6IENMSUVOVF9JRCB9KSwKICAgICAgICBpbkFwcFdhbGxldDogaW5BcHBXYWxsZXQsCiAgICAgICAgY3JlYXRlV2FsbGV0OiBjcmVhdGVXYWxsZXQgfHwgbnVsbCwKICAgICAgICBzbWFydFdhbGxldDogc21hcnRXYWxsZXRGbiwKICAgICAgICBwcmVBdXRoZW50aWNhdGU6IHByZUF1dGhlbnRpY2F0ZSwKICAgICAgICBoYXNTdG9yZWRQYXNza2V5OiBoYXNTdG9yZWRQYXNza2V5LAogICAgICAgIGdldENvbnRyYWN0OiBjb3JlLmdldENvbnRyYWN0IHx8IG51bGwsCiAgICAgICAgcmVhZENvbnRyYWN0OiBjb3JlLnJlYWRDb250cmFjdCB8fCBudWxsLAogICAgICAgIGdldFdhbGxldEJhbGFuY2U6IGNvcmUuZ2V0V2FsbGV0QmFsYW5jZSB8fCBudWxsLAogICAgICAgIGxpbmtQcm9maWxlOiBsaW5rUHJvZmlsZUZuLAogICAgICAgIGdldFByb2ZpbGVzOiBnZXRQcm9maWxlc0ZuLAogICAgICAgIHByZXBhcmVDb250cmFjdENhbGw6IHByZXBhcmVDb250cmFjdENhbGxGbiwKICAgICAgICBzZW5kVHJhbnNhY3Rpb246IHNlbmRUcmFuc2FjdGlvbkZuLAogICAgICAgIHByZXBhcmVUcmFuc2FjdGlvbjogcHJlcGFyZVRyYW5zYWN0aW9uRm4sCiAgICAgICAgZ2V0Q29udHJhY3RFdmVudHM6IGdldENvbnRyYWN0RXZlbnRzRm4sCiAgICAgICAgdHJhbnNmZXJFdmVudDogdHJhbnNmZXJFdmVudEZuLAogICAgICAgIGdldFJwY0NsaWVudDogZ2V0UnBjQ2xpZW50Rm4sCiAgICAgICAgZXRoR2V0QmxvY2tCeU51bWJlcjogZXRoR2V0QmxvY2tCeU51bWJlckZuLAogICAgICAgIGV0aENoYWluOiBldGhDaGFpbiwKICAgICAgICBic2NDaGFpbjogYnNjQ2hhaW4KICAgICAgfTsKICAgIH0pKCk7CiAgICAvKiBBIGZhaWxlZCBsb2FkIG1heSBiZSByZXRyaWVkIG9uIHRoZSBuZXh0IHRhcC4gKi8KICAgIHNka1Byb21pc2UuY2F0Y2goZnVuY3Rpb24gKCkgeyBzZGtQcm9taXNlID0gbnVsbDsgfSk7CiAgICByZXR1cm4gc2RrUHJvbWlzZTsKICB9CgogIGZ1bmN0aW9uIGJsb2NrZWRNZXNzYWdlKGVyciwgZXh0ZXJuYWwpIHsKICAgIHZhciBkZXRhaWwgPSBlcnIgJiYgZXJyLm1lc3NhZ2UgPyAnICgnICsgZXJyLm1lc3NhZ2UgKyAnKScgOiAnJzsKICAgIHZhciBob3cgPSBleHRlcm5hbAogICAgICA/ICdDb25uZWN0aW5nIGFuIGV4dGVybmFsIHdhbGxldCBvcGVucyB0aGUgd2FsbGV0IGl0c2VsZiAnICsKICAgICAgICAnb3IgYSBXYWxsZXRDb25uZWN0IHdpbmRvdywgd2hpY2ggYW4gZW1iZWRkZWQgcHJldmlldyAnICsKICAgICAgICAnY2FuIGJsb2NrJwogICAgICA6ICdUaGlyZFdlYiBzaWduLWluIG9wZW5zIGl0cyBvd24gT0F1dGggd2luZG93LCB3aGljaCBhbiAnICsKICAgICAgICAnZW1iZWRkZWQgcHJldmlldyBjYW4gYmxvY2snOwogICAgcmV0dXJuICdUaGlyZFdlYiBjb3VsZCBub3QgY29tcGxldGUgdGhlIGNvbm5lY3Rpb24gaGVyZScgKyBkZXRhaWwgKwogICAgICAnLiBOb3RoaW5nIHdhcyBjb25uZWN0ZWQuICcgKyBob3cgKyAnIOKAlCBvcGVuIHRoaXMgcGFnZSBhcyAnICsKICAgICAgJ2l0cyBvd24gcGFnZSBhbmQgdHJ5IGFnYWluLic7CiAgfQoKICBmdW5jdGlvbiBnZXRBZGRyZXNzKCkgewogICAgdHJ5IHsKICAgICAgaWYgKGFjY291bnQgJiYgYWNjb3VudC5hZGRyZXNzKSByZXR1cm4gYWNjb3VudC5hZGRyZXNzOwogICAgICB2YXIgYWN0aXZlID0gZXh0V2FsbGV0IHx8IHdhbGxldDsKICAgICAgaWYgKGFjdGl2ZSAmJiBhY3RpdmUuZ2V0QWNjb3VudCkgewogICAgICAgIHZhciBhY2N0ID0gYWN0aXZlLmdldEFjY291bnQoKTsKICAgICAgICBpZiAoYWNjdCAmJiBhY2N0LmFkZHJlc3MpIHJldHVybiBhY2N0LmFkZHJlc3M7CiAgICAgIH0KICAgIH0gY2F0Y2ggKGUpIHsgLyogYWRkcmVzcyBpcyBhIGxhYmVsIG9ubHk7IGNvbm5lY3Rpb24gc3RhbmRzICovIH0KICAgIHJldHVybiBudWxsOwogIH0KICBmdW5jdGlvbiBnZXRBY2NvdW50KCkgeyByZXR1cm4gYWNjb3VudDsgfQogIGZ1bmN0aW9uIGdldFdhbGxldCgpIHsgcmV0dXJuIHNtYXJ0V2FsbGV0SW5zdGFuY2UgfHwgZXh0V2FsbGV0IHx8IHdhbGxldDsgfQogIGZ1bmN0aW9uIGdldFdhbGxldE5hbWUoKSB7CiAgICBpZiAoYWN0aXZlV2FsbGV0TmFtZSkgcmV0dXJuIGFjdGl2ZVdhbGxldE5hbWU7CiAgICB0cnkgewogICAgICB2YXIgYWN0aXZlID0gZXh0V2FsbGV0IHx8IHdhbGxldDsKICAgICAgaWYgKGFjdGl2ZSAmJiBhY3RpdmUuaWQgJiYgV0FMTEVUX05BTUVTW2FjdGl2ZS5pZF0pIHsKICAgICAgICByZXR1cm4gV0FMTEVUX05BTUVTW2FjdGl2ZS5pZF07CiAgICAgIH0KICAgICAgaWYgKHdhbGxldCkgcmV0dXJuICdUaGlyZFdlYiBXYWxsZXQnOwogICAgfSBjYXRjaCAoZSkgeyAvKiBsYWJlbCBvbmx5OyBjb25uZWN0aW9uIHN0YW5kcyAqLyB9CiAgICByZXR1cm4gbnVsbDsKICB9CiAgZnVuY3Rpb24gZ2V0V2FsbGV0SWQoKSB7IHJldHVybiBhY3RpdmVXYWxsZXRJZDsgfQogIGZ1bmN0aW9uIG9uQ29ubmVjdChmbikgewogICAgaWYgKHR5cGVvZiBmbiA9PT0gJ2Z1bmN0aW9uJykgY29ubmVjdENhbGxiYWNrcy5wdXNoKGZuKTsKICB9CgogIGZ1bmN0aW9uIG9uQ29ubmVjdGVkKCkgewogICAgdmFyIGFkZHJlc3MgPSBnZXRBZGRyZXNzKCk7CiAgICB2YXIgbmFtZSA9IGdldFdhbGxldE5hbWUoKTsKICAgIGNsb3NlU2hlZXQoKTsKICAgIGNvbm5lY3RDYWxsYmFja3MuZm9yRWFjaChmdW5jdGlvbiAoZm4pIHsKICAgICAgdHJ5IHsgZm4oYWRkcmVzcywgbmFtZSk7IH0gY2F0Y2ggKGUpIHsgLyogaG9zdCBjYWxsYmFjayBvbmx5ICovIH0KICAgIH0pOwogIH0KCiAgYXN5bmMgZnVuY3Rpb24gY29ubmVjdFdpdGgoc3RyYXRlZ3ksIGV4dHJhKSB7CiAgICBzZXRCdXN5KHRydWUpOwogICAgc2V0U3RhdHVzKCdPcGVuaW5nIFRoaXJkV2Vi4oCmJyk7CiAgICB0cnkgewogICAgICB2YXIgc2RrID0gYXdhaXQgbG9hZFNkaygpOwogICAgICAvKiBTbWFydC1hY2NvdW50IHByZWZlcmVuY2U6IHdoaWxlIGl0IGlzIG9uLCB0aGUgaW4tYXBwCiAgICAgICAgIHdhbGxldCBpcyBjcmVhdGVkIHdpdGggaXRzIGRvY3VtZW50ZWQgc21hcnRBY2NvdW50CiAgICAgICAgIG9wdGlvbiAoQk5CIFNtYXJ0IENoYWluLCBnYXMgc3BvbnNvcmVkIHRocm91Z2ggdGhlCiAgICAgICAgIFRoaXJkV2ViIHByb2plY3QpLiBBIHdhbGxldCBhbHJlYWR5IGNyZWF0ZWQgdW5kZXIgdGhlCiAgICAgICAgIG90aGVyIG1vZGUgaXMgZGlzY2FyZGVkIGFuZCByZWNyZWF0ZWQsIHNvIHRoZSBtb2RlIHRoZQogICAgICAgICBtZW1iZXIgY29ubmVjdHMgd2l0aCBpcyBhbHdheXMgdGhlIG1vZGUgdGhlIHN3aXRjaAogICAgICAgICBzaG93cy4gV2hpbGUgaXQgaXMgb2ZmIHRoaXMgaXMgdGhlIHBsYWluIGNyZWF0aW9uIHRoZQogICAgICAgICBob29rIGhhcyBhbHdheXMgcnVuLiAqLwogICAgICB2YXIgd2FudFNtYXJ0ID0gc21hcnRBY2NvdW50RW5hYmxlZCgpOwogICAgICBpZiAod2FsbGV0ICYmIGluQXBwU21hcnRNb2RlICE9PSB3YW50U21hcnQpIHdhbGxldCA9IG51bGw7CiAgICAgIGlmICghd2FsbGV0KSB7CiAgICAgICAgd2FsbGV0ID0gd2FudFNtYXJ0CiAgICAgICAgICA/IHNkay5pbkFwcFdhbGxldCh7CiAgICAgICAgICAgICAgc21hcnRBY2NvdW50OiB7IGNoYWluOiBzZGsuYnNjQ2hhaW4sIHNwb25zb3JHYXM6IHRydWUgfQogICAgICAgICAgICB9KQogICAgICAgICAgOiBzZGsuaW5BcHBXYWxsZXQoKTsKICAgICAgICBpbkFwcFNtYXJ0TW9kZSA9IHdhbnRTbWFydDsKICAgICAgfQogICAgICB2YXIgb3B0cyA9IHsgY2xpZW50OiBzZGsuY2xpZW50LCBzdHJhdGVneTogc3RyYXRlZ3kgfTsKICAgICAgaWYgKGV4dHJhKSB7CiAgICAgICAgT2JqZWN0LmtleXMoZXh0cmEpLmZvckVhY2goZnVuY3Rpb24gKGspIHsgb3B0c1trXSA9IGV4dHJhW2tdOyB9KTsKICAgICAgfQogICAgICBpZiAoc3RyYXRlZ3kgPT09ICdwYXNza2V5JykgewogICAgICAgIHZhciBoYXMgPSBmYWxzZTsKICAgICAgICBpZiAoc2RrLmhhc1N0b3JlZFBhc3NrZXkpIHsKICAgICAgICAgIGhhcyA9IGF3YWl0IHNkay5oYXNTdG9yZWRQYXNza2V5KHNkay5jbGllbnQpOwogICAgICAgIH0KICAgICAgICBvcHRzLnR5cGUgPSBoYXMgPyAnc2lnbi1pbicgOiAnc2lnbi11cCc7CiAgICAgIH0KICAgICAgYWNjb3VudCA9IGF3YWl0IHdhbGxldC5jb25uZWN0KG9wdHMpOwogICAgICBhY3RpdmVXYWxsZXRJZCA9ICdpbkFwcFdhbGxldCc7CiAgICAgIGFjdGl2ZVdhbGxldE5hbWUgPSAnVGhpcmRXZWIgV2FsbGV0JzsKICAgICAgb25Db25uZWN0ZWQoKTsKICAgIH0gY2F0Y2ggKGVycikgewogICAgICBzZXRTdGF0dXMoYmxvY2tlZE1lc3NhZ2UoZXJyKSwgdHJ1ZSk7CiAgICB9IGZpbmFsbHkgewogICAgICBzZXRCdXN5KGZhbHNlKTsKICAgIH0KICB9CgogIC8qIEV4dGVybmFsIHdhbGxldHMgKE1ldGFNYXNrLCBDb2luYmFzZSBXYWxsZXQsIFRydXN0CiAgICAgV2FsbGV0KTogY3JlYXRlV2FsbGV0IHdpdGggdGhlIHdhbGxldCdzIGRvY3VtZW50ZWQKICAgICBUaGlyZFdlYiB2NSBJRCwgdGhlbiBjb25uZWN0IHdpdGggdGhlIGNsaWVudCBvbmx5IOKAlAogICAgIG5vIHN0cmF0ZWd5LiBBIGNvbXBsZXRlZCBjb25uZWN0aW9uIGxhbmRzIGV4YWN0bHkKICAgICBsaWtlIHRoZSBpbi1hcHAgZmxvdywgdGhyb3VnaCBvbkNvbm5lY3RlZCBhYm92ZS4gKi8KICBhc3luYyBmdW5jdGlvbiBjb25uZWN0RXh0ZXJuYWwod2FsbGV0SWQsIHdhbGxldE5hbWUpIHsKICAgIHNldEJ1c3kodHJ1ZSk7CiAgICBzZXRTdGF0dXMoJ09wZW5pbmcgJyArIHdhbGxldE5hbWUgKyAn4oCmJyk7CiAgICB0cnkgewogICAgICB2YXIgc2RrID0gYXdhaXQgbG9hZFNkaygpOwogICAgICBpZiAoIXNkay5jcmVhdGVXYWxsZXQpIHsKICAgICAgICB0aHJvdyBuZXcgRXJyb3IoJ0V4dGVybmFsIHdhbGxldCBzdXBwb3J0IGlzIHVuYXZhaWxhYmxlIGluIHRoaXMgU0RLIGxvYWQuJyk7CiAgICAgIH0KICAgICAgZXh0V2FsbGV0ID0gc2RrLmNyZWF0ZVdhbGxldCh3YWxsZXRJZCk7CiAgICAgIHZhciBwZXJzb25hbEFjY291bnQgPSBhd2FpdCBleHRXYWxsZXQuY29ubmVjdCh7IGNsaWVudDogc2RrLmNsaWVudCB9KTsKICAgICAgYWNjb3VudCA9IHBlcnNvbmFsQWNjb3VudDsKICAgICAgLyogU21hcnQtYWNjb3VudCBwcmVmZXJlbmNlOiB3aGlsZSBpdCBpcyBvbiwgdGhlIGV4dGVybmFsCiAgICAgICAgIHdhbGxldCdzIGNvbm5lY3RlZCBhY2NvdW50IGJlY29tZXMgdGhlIHNpZ25lciBvZiBhCiAgICAgICAgIHNwb25zb3JlZCBzbWFydCBhY2NvdW50IChCTkIgU21hcnQgQ2hhaW4pIHRocm91Z2ggdGhlCiAgICAgICAgIFNESydzIHNtYXJ0V2FsbGV0LCBhbmQgdGhhdCBzbWFydCBhY2NvdW50IGlzIHRoZSBoZWxkCiAgICAgICAgIGFjY291bnQgZnJvbSB0aGVuIG9uLiBJZiB0aGUgc21hcnQgYWNjb3VudCBjYW5ub3QgYmUKICAgICAgICAgY3JlYXRlZCwgdGhlIGNvbm5lY3Rpb24gZmFpbHMgcGxhaW5seSBiZWxvdyByYXRoZXIKICAgICAgICAgdGhhbiBzaWxlbnRseSBob2xkaW5nIHRoZSBwbGFpbiBhY2NvdW50LiBXaGlsZSB0aGUKICAgICAgICAgcHJlZmVyZW5jZSBpcyBvZmYsIHRoZSBleHRlcm5hbCBhY2NvdW50IGlzIGhlbGQKICAgICAgICAgZXhhY3RseSBhcyBiZWZvcmUuICovCiAgICAgIGlmIChzbWFydEFjY291bnRFbmFibGVkKCkpIHsKICAgICAgICBpZiAoIXNkay5zbWFydFdhbGxldCkgewogICAgICAgICAgdGhyb3cgbmV3IEVycm9yKCdTbWFydCBhY2NvdW50cyBhcmUgdW5hdmFpbGFibGUgaW4gdGhpcyBTREsgbG9hZC4nKTsKICAgICAgICB9CiAgICAgICAgdmFyIHNtYXJ0ID0gc2RrLnNtYXJ0V2FsbGV0KHsKICAgICAgICAgIGNoYWluOiBzZGsuYnNjQ2hhaW4sIHNwb25zb3JHYXM6IHRydWUKICAgICAgICB9KTsKICAgICAgICBhY2NvdW50ID0gYXdhaXQgc21hcnQuY29ubmVjdCh7CiAgICAgICAgICBjbGllbnQ6IHNkay5jbGllbnQsIHBlcnNvbmFsQWNjb3VudDogcGVyc29uYWxBY2NvdW50CiAgICAgICAgfSk7CiAgICAgICAgc21hcnRXYWxsZXRJbnN0YW5jZSA9IHNtYXJ0OwogICAgICB9CiAgICAgIGFjdGl2ZVdhbGxldElkID0gd2FsbGV0SWQ7CiAgICAgIGFjdGl2ZVdhbGxldE5hbWUgPSB3YWxsZXROYW1lIHx8IFdBTExFVF9OQU1FU1t3YWxsZXRJZF0gfHwgbnVsbDsKICAgICAgb25Db25uZWN0ZWQoKTsKICAgIH0gY2F0Y2ggKGVycikgewogICAgICBpZiAoc21hcnRXYWxsZXRJbnN0YW5jZSkgewogICAgICAgIHRyeSB7IHNtYXJ0V2FsbGV0SW5zdGFuY2UuZGlzY29ubmVjdCgpOyB9IGNhdGNoIChlKSB7fQogICAgICAgIHNtYXJ0V2FsbGV0SW5zdGFuY2UgPSBudWxsOwogICAgICB9CiAgICAgIGlmIChleHRXYWxsZXQpIHsKICAgICAgICB0cnkgewogICAgICAgICAgdmFyIGRyb3BwZWQgPSBleHRXYWxsZXQuZGlzY29ubmVjdCgpOwogICAgICAgICAgaWYgKGRyb3BwZWQgJiYgZHJvcHBlZC5jYXRjaCkgZHJvcHBlZC5jYXRjaChmdW5jdGlvbiAoKSB7fSk7CiAgICAgICAgfSBjYXRjaCAoZSkge30KICAgICAgfQogICAgICBleHRXYWxsZXQgPSBudWxsOwogICAgICBhY2NvdW50ID0gbnVsbDsKICAgICAgc2V0U3RhdHVzKGJsb2NrZWRNZXNzYWdlKGVyciwgdHJ1ZSksIHRydWUpOwogICAgfSBmaW5hbGx5IHsKICAgICAgc2V0QnVzeShmYWxzZSk7CiAgICB9CiAgfQoKICAvKiBXYWxsZXQgQ29ubmVjdCAoZ2VuZXJpYyk6IHRoZSBTREsncyBnZW5lcmljIFdhbGxldENvbm5lY3QKICAgICB3YWxsZXQsIFRoaXJkV2ViIHY1IHdhbGxldCBJRCAid2FsbGV0Q29ubmVjdCIuIGNyZWF0ZVdhbGxldAogICAgIHdpdGggdGhhdCBJRCwgdGhlbiBjb25uZWN0IHdpdGggdGhlIGNsaWVudCBhbmQgdGhlCiAgICAgZG9jdW1lbnRlZCB3YWxsZXRDb25uZWN0IG9wdGlvbnMgKFdDQ29ubmVjdE9wdGlvbnMgaW4gdGhlCiAgICAgU0RLJ3Mgd2FsbGV0LWNvbm5lY3QgdHlwZXMpIGFza2luZyBmb3IgdGhlIG9mZmljaWFsCiAgICAgV2FsbGV0Q29ubmVjdCBRUiBtb2RhbCDigJQgdGhlIG1vZGFsIHdoZXJlIHRoZSBtZW1iZXIgcGlja3MKICAgICBvciBzY2FucyB3aXRoIHRoZWlyIFdhbGxldENvbm5lY3Qgd2FsbGV0LiBUaGF0IG1vZGFsCiAgICAgcmVvcGVucyB3aGljaGV2ZXIgd2FsbGV0IHdhcyBjb25uZWN0ZWQgbGFzdCwgc28gdGhlCiAgICAgTHV4ZVZhdWx0IHNoZWV0IGRvZXMgbm90IHVzZSB0aGlzIGZsb3c6IGl0cyBXYWxsZXRDb25uZWN0CiAgICAgcm91dGUgaXMgUm9iaW5ob29kIFdhbGxldCwgY29ubmVjdGVkIHRocm91Z2gKICAgICBjb25uZWN0RXh0ZXJuYWwgd2l0aCB0aGUgImNvbS5yb2Jpbmhvb2Qud2FsbGV0IiBJRCwgd2hpY2gKICAgICBkZWVwLWxpbmtzIHRvIHRoZSBSb2Jpbmhvb2QgYXBwIGl0c2VsZi4gVGhpcyBnZW5lcmljIGZsb3cKICAgICBpcyByZXRhaW5lZCBmb3IgaG9zdHMgdGhhdCB3YW50IHRoZSBtb2RhbC4KICAgICBObyBzZXBhcmF0ZSBXYWxsZXRDb25uZWN0IHByb2plY3QgSUQgaXMgcGFzc2VkOiB0aGUgU0RLJ3MKICAgICBXYWxsZXRDb25uZWN0Q29uZmlnIGRvY3VtZW50cyB0aGF0IHdoZW4gbm8gcHJvamVjdElkIGlzCiAgICAgZ2l2ZW4sIGEgZGVmYXVsdCBwcm9qZWN0SWQgY3JlYXRlZCBieSB0aGlyZHdlYiBpcyB1c2VkLCBzbwogICAgIHRoZSBmbG93IHJ1bnMgb24gdGhlIGV4aXN0aW5nIGNsaWVudCBjb25maWd1cmF0aW9uIGFsb25lLgogICAgIEEgY29tcGxldGVkIGNvbm5lY3Rpb24gbGFuZHMgZXhhY3RseSBsaWtlIHRoZSBleHRlcm5hbAogICAgIHdhbGxldHMgYWJvdmUsIHRocm91Z2ggb25Db25uZWN0ZWQuICovCiAgYXN5bmMgZnVuY3Rpb24gY29ubmVjdFdhbGxldENvbm5lY3Qod2FsbGV0TmFtZSkgewogICAgc2V0QnVzeSh0cnVlKTsKICAgIHNldFN0YXR1cygnT3BlbmluZyAnICsgd2FsbGV0TmFtZSArICfigKYnKTsKICAgIHRyeSB7CiAgICAgIHZhciBzZGsgPSBhd2FpdCBsb2FkU2RrKCk7CiAgICAgIGlmICghc2RrLmNyZWF0ZVdhbGxldCkgewogICAgICAgIHRocm93IG5ldyBFcnJvcignV2FsbGV0Q29ubmVjdCBzdXBwb3J0IGlzIHVuYXZhaWxhYmxlIGluIHRoaXMgU0RLIGxvYWQuJyk7CiAgICAgIH0KICAgICAgZXh0V2FsbGV0ID0gc2RrLmNyZWF0ZVdhbGxldCgnd2FsbGV0Q29ubmVjdCcpOwogICAgICBhY2NvdW50ID0gYXdhaXQgZXh0V2FsbGV0LmNvbm5lY3QoewogICAgICAgIGNsaWVudDogc2RrLmNsaWVudCwKICAgICAgICB3YWxsZXRDb25uZWN0OiB7IHNob3dRck1vZGFsOiB0cnVlIH0KICAgICAgfSk7CiAgICAgIGFjdGl2ZVdhbGxldElkID0gJ3dhbGxldENvbm5lY3QnOwogICAgICBhY3RpdmVXYWxsZXROYW1lID0gd2FsbGV0TmFtZSB8fCBXQUxMRVRfTkFNRVNbJ3dhbGxldENvbm5lY3QnXTsKICAgICAgb25Db25uZWN0ZWQoKTsKICAgIH0gY2F0Y2ggKGVycikgewogICAgICBleHRXYWxsZXQgPSBudWxsOwogICAgICBzZXRTdGF0dXMoYmxvY2tlZE1lc3NhZ2UoZXJyLCB0cnVlKSwgdHJ1ZSk7CiAgICB9IGZpbmFsbHkgewogICAgICBzZXRCdXN5KGZhbHNlKTsKICAgIH0KICB9CgogIC8qIExpbmsgYSBuZXcgc2lnbi1pbiBtZXRob2QgdG8gdGhlIGNvbm5lY3RlZCBpbi1hcHAgd2FsbGV0CiAgICAgKFRoaXJkV2ViJ3MgZG9jdW1lbnRlZCBsaW5rUHJvZmlsZSk6IG9uY2UgbGlua2VkLCB0aGF0CiAgICAgbWV0aG9kIHNpZ25zIGludG8gdGhlIHNhbWUgd2FsbGV0IOKAlCB0aGlzIGlzIHRoZSByZWNvdmVyeSAvCiAgICAgYmFja3VwIG1lY2hhbmlzbSBpbi1hcHAgd2FsbGV0cyBzdXBwb3J0LCBhbmQgdGhlIG9ubHkgb25lCiAgICAgdGhpcyBob29rIG9mZmVycy4gSXQgYXBwbGllcyB0byB0aGUgaW4tYXBwIHdhbGxldCBvbmx5OyBhbgogICAgIGV4dGVybmFsIHdhbGxldCBpcyBiYWNrZWQgdXAgYnkgaXRzIG93biBhcHAuIFRoZSBTREsncwogICAgIGxpbmtQcm9maWxlIGlzIGNhbGxlZCBpbiBpdHMgZG9jdW1lbnRlZCAod2FsbGV0LCBhcmdzKQogICAgIGZvcm0sIG9yIHRoZSBhcmdzLW9ubHkgZm9ybSB3aGVuIHRoZSBsb2FkZWQgYnVpbGQgZGVjbGFyZXMKICAgICBhIHNpbmdsZSBwYXJhbWV0ZXIuIEVycm9ycyBwcm9wYWdhdGUgdG8gdGhlIGNhbGxlciwgd2hpY2gKICAgICByZXBvcnRzIHRoZW0gcGxhaW5seSDigJQgbm90aGluZyBpcyBwcmVzZW50ZWQgYXMgbGlua2VkIHRoYXQKICAgICB3YXMgbm90LiBObyBwcml2YXRlIGtleSBvciBzZWVkIHBocmFzZSBpcyBldmVyIHJlcXVlc3RlZCwKICAgICBkaXNwbGF5ZWQsIG9yIHN0b3JlZCBoZXJlLiAqLwogIGFzeW5jIGZ1bmN0aW9uIGxpbmtQcm9maWxlKHN0cmF0ZWd5LCBleHRyYSkgewogICAgdmFyIHNkayA9IGF3YWl0IGxvYWRTZGsoKTsKICAgIGlmICghc2RrLmxpbmtQcm9maWxlKSB7CiAgICAgIHRocm93IG5ldyBFcnJvcignUHJvZmlsZSBsaW5raW5nIGlzIG5vdCBhdmFpbGFibGUgaW4gdGhpcyBTREsgbG9hZC4nKTsKICAgIH0KICAgIGlmICghd2FsbGV0IHx8IGV4dFdhbGxldCkgewogICAgICB0aHJvdyBuZXcgRXJyb3IoCiAgICAgICAgJ0xpbmtpbmcgYSBzaWduLWluIG1ldGhvZCBhcHBsaWVzIHRvIHRoZSBUaGlyZFdlYiAnICsKICAgICAgICAnaW4tYXBwIHdhbGxldCBcdTIwMTQgY29ubmVjdCB3aXRoIHRoZSBUaGlyZFdlYiBXYWxsZXQgZmlyc3QuJyk7CiAgICB9CiAgICB2YXIgYXJncyA9IHsgY2xpZW50OiBzZGsuY2xpZW50LCBzdHJhdGVneTogc3RyYXRlZ3kgfTsKICAgIGlmIChleHRyYSkgewogICAgICBPYmplY3Qua2V5cyhleHRyYSkuZm9yRWFjaChmdW5jdGlvbiAoaykgeyBhcmdzW2tdID0gZXh0cmFba107IH0pOwogICAgfQogICAgaWYgKHNkay5saW5rUHJvZmlsZS5sZW5ndGggPj0gMikgewogICAgICByZXR1cm4gc2RrLmxpbmtQcm9maWxlKHdhbGxldCwgYXJncyk7CiAgICB9CiAgICBhcmdzLndhbGxldCA9IHdhbGxldDsKICAgIHJldHVybiBzZGsubGlua1Byb2ZpbGUoYXJncyk7CiAgfQoKICAvKiBUaGUgcHJvZmlsZXMgY3VycmVudGx5IGxpbmtlZCB0byB0aGUgY29ubmVjdGVkIGluLWFwcAogICAgIHdhbGxldCwgb3IgbnVsbCB3aGVuIHRoaXMgU0RLIGxvYWQgZG9lcyBub3QgcHJvdmlkZSB0aGVtLiAqLwogIGFzeW5jIGZ1bmN0aW9uIGdldFByb2ZpbGVzKCkgewogICAgdmFyIHNkayA9IGF3YWl0IGxvYWRTZGsoKTsKICAgIGlmICghc2RrLmdldFByb2ZpbGVzIHx8ICF3YWxsZXQgfHwgZXh0V2FsbGV0KSByZXR1cm4gbnVsbDsKICAgIHRyeSB7CiAgICAgIGlmIChzZGsuZ2V0UHJvZmlsZXMubGVuZ3RoID49IDIpIHsKICAgICAgICByZXR1cm4gYXdhaXQgc2RrLmdldFByb2ZpbGVzKHNkay5jbGllbnQsIHdhbGxldCk7CiAgICAgIH0KICAgICAgcmV0dXJuIGF3YWl0IHNkay5nZXRQcm9maWxlcyh3YWxsZXQpOwogICAgfSBjYXRjaCAoZSkgeyByZXR1cm4gbnVsbDsgfQogIH0KCiAgYXN5bmMgZnVuY3Rpb24gc2VuZEVtYWlsQ29kZSgpIHsKICAgIHZhciBlbWFpbCA9IGVtYWlsSW5wdXQudmFsdWUudHJpbSgpOwogICAgaWYgKCFlbWFpbCkgeyBzZXRTdGF0dXMoJ0VudGVyIHlvdXIgZW1haWwgZmlyc3QuJywgdHJ1ZSk7IHJldHVybjsgfQogICAgc2V0QnVzeSh0cnVlKTsKICAgIHNldFN0YXR1cygnU2VuZGluZyB5b3VyIHNpZ24taW4gY29kZeKApicpOwogICAgdHJ5IHsKICAgICAgdmFyIHNkayA9IGF3YWl0IGxvYWRTZGsoKTsKICAgICAgaWYgKCFzZGsucHJlQXV0aGVudGljYXRlKSB7CiAgICAgICAgdGhyb3cgbmV3IEVycm9yKCdFbWFpbCBzaWduLWluIGlzIHVuYXZhaWxhYmxlIGluIHRoaXMgU0RLIGxvYWQuJyk7CiAgICAgIH0KICAgICAgYXdhaXQgc2RrLnByZUF1dGhlbnRpY2F0ZSh7CiAgICAgICAgY2xpZW50OiBzZGsuY2xpZW50LCBzdHJhdGVneTogJ2VtYWlsJywgZW1haWw6IGVtYWlsCiAgICAgIH0pOwogICAgICBjb2RlRmllbGQuaGlkZGVuID0gZmFsc2U7CiAgICAgIGNvZGVBY3Rpb25zLmhpZGRlbiA9IGZhbHNlOwogICAgICBzZXRTdGF0dXMoJ0NvZGUgc2VudCDigJQgY2hlY2sgeW91ciBlbWFpbCwgZW50ZXIgdGhlIGNvZGUsIHRoZW4gdmVyaWZ5LicpOwogICAgICBjb2RlSW5wdXQuZm9jdXMoeyBwcmV2ZW50U2Nyb2xsOiB0cnVlIH0pOwogICAgfSBjYXRjaCAoZXJyKSB7CiAgICAgIHNldFN0YXR1cyhibG9ja2VkTWVzc2FnZShlcnIpLCB0cnVlKTsKICAgIH0gZmluYWxseSB7CiAgICAgIHNldEJ1c3koZmFsc2UpOwogICAgfQogIH0KCiAgZnVuY3Rpb24gb3BlblNoZWV0KGNvbnRleHQpIHsKICAgIGNvbnRleHRMYWJlbCA9IGNvbnRleHQgfHwgJyc7CiAgICB2YXIgY3R4RWwgPSBkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgndHctY29udGV4dCcpOwogICAgaWYgKGN0eEVsKSB7CiAgICAgIGN0eEVsLnRleHRDb250ZW50ID0gY29udGV4dExhYmVsCiAgICAgICAgPyAnQ29ubmVjdCB5b3VyIHdhbGxldCB3aXRoIFRoaXJkV2ViIHRvIGNvbnRpbnVlOiAnICsKICAgICAgICAgIGNvbnRleHRMYWJlbCArICcuIFNvY2lhbCBzaWduLWluIG9wZW5zIGluIFRoaXJkV2ViXHUyMDE5cyAnICsKICAgICAgICAgICdzZWN1cmUgT0F1dGggd2luZG93LicKICAgICAgICA6ICdDb25uZWN0IHlvdXIgd2FsbGV0IHdpdGggVGhpcmRXZWIgdG8gY29udGludWUuIFNvY2lhbCAnICsKICAgICAgICAgICdzaWduLWluIG9wZW5zIGluIFRoaXJkV2ViXHUyMDE5cyBzZWN1cmUgT0F1dGggd2luZG93Lic7CiAgICB9CiAgICBzZXRTdGF0dXMoJycpOwogICAgYmFja2Ryb3AuY2xhc3NMaXN0LmFkZCgnaXMtb3BlbicpOwogICAgc2hlZXQuY2xhc3NMaXN0LmFkZCgnaXMtb3BlbicpOwogICAgc2hlZXQuc2V0QXR0cmlidXRlKCdhcmlhLWhpZGRlbicsICdmYWxzZScpOwogIH0KICBmdW5jdGlvbiBjbG9zZVNoZWV0KCkgewogICAgaWYgKCFzaGVldCB8fCAhc2hlZXQuY2xhc3NMaXN0LmNvbnRhaW5zKCdpcy1vcGVuJykpIHJldHVybjsKICAgIGJhY2tkcm9wLmNsYXNzTGlzdC5yZW1vdmUoJ2lzLW9wZW4nKTsKICAgIHNoZWV0LmNsYXNzTGlzdC5yZW1vdmUoJ2lzLW9wZW4nKTsKICAgIHNoZWV0LnNldEF0dHJpYnV0ZSgnYXJpYS1oaWRkZW4nLCAndHJ1ZScpOwogIH0KCiAgZnVuY3Rpb24gZGlzY29ubmVjdCgpIHsKICAgIFtzbWFydFdhbGxldEluc3RhbmNlLCB3YWxsZXQsIGV4dFdhbGxldF0uZm9yRWFjaChmdW5jdGlvbiAodykgewogICAgICB0cnkgewogICAgICAgIGlmICh3ICYmIHcuZGlzY29ubmVjdCkgewogICAgICAgICAgdmFyIHIgPSB3LmRpc2Nvbm5lY3QoKTsKICAgICAgICAgIGlmIChyICYmIHIuY2F0Y2gpIHIuY2F0Y2goZnVuY3Rpb24gKCkge30pOwogICAgICAgIH0KICAgICAgfSBjYXRjaCAoZSkgeyAvKiBhbHJlYWR5IGRpc2Nvbm5lY3RlZCAqLyB9CiAgICB9KTsKICAgIHdhbGxldCA9IG51bGw7CiAgICBleHRXYWxsZXQgPSBudWxsOwogICAgc21hcnRXYWxsZXRJbnN0YW5jZSA9IG51bGw7CiAgICBhY2NvdW50ID0gbnVsbDsKICAgIGFjdGl2ZVdhbGxldE5hbWUgPSBudWxsOwogICAgYWN0aXZlV2FsbGV0SWQgPSBudWxsOwogIH0KCiAgLyogLS0tLSBET00gd2lyaW5nOiB0aGUgY29ubmVjdCBzaGVldCBhbmQgZXZlcnkgW2RhdGEtdHctY29ubmVjdF0KICAgICBjb250cm9sIGluIHRoZSBob3N0IHBhZ2UuIC0tLS0gKi8KICBiYWNrZHJvcCA9IGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCd0dy1iYWNrZHJvcCcpOwogIHNoZWV0ID0gZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoJ3R3LXNoZWV0Jyk7CiAgc3RhdHVzRWwgPSBkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgndHctc3RhdHVzJyk7CiAgZW1haWxJbnB1dCA9IGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCd0dy1lbWFpbCcpOwogIGNvZGVGaWVsZCA9IGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCd0dy1jb2RlLWZpZWxkJyk7CiAgY29kZUFjdGlvbnMgPSBkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgndHctY29kZS1hY3Rpb25zJyk7CiAgY29kZUlucHV0ID0gZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoJ3R3LWNvZGUnKTsKCiAgaWYgKHNoZWV0KSB7CiAgICBBcnJheS5wcm90b3R5cGUuZm9yRWFjaC5jYWxsKAogICAgICBkb2N1bWVudC5xdWVyeVNlbGVjdG9yQWxsKCdbZGF0YS10dy1jb25uZWN0XScpLAogICAgICBmdW5jdGlvbiAoYnRuKSB7CiAgICAgICAgYnRuLmFkZEV2ZW50TGlzdGVuZXIoJ2NsaWNrJywgZnVuY3Rpb24gKCkgewogICAgICAgICAgLyogVGhlIGNvbm5lY3Rpb24gaXMgbWFkZSBvbmNlIGFuZCBoZWxkOiB3aGlsZSBhIHdhbGxldAogICAgICAgICAgICAgaXMgY29ubmVjdGVkLCBhbiBhY3Rpb24gY29udHJvbCBydW5zIGZyb20gdGhhdAogICAgICAgICAgICAgY29ubmVjdGlvbiBhbmQgdGhlIHNoZWV0IGRvZXMgbm90IG9wZW4gYWdhaW4uICovCiAgICAgICAgICBpZiAoZ2V0QWRkcmVzcygpKSByZXR1cm47CiAgICAgICAgICBvcGVuU2hlZXQoYnRuLmdldEF0dHJpYnV0ZSgnZGF0YS10dy1jb250ZXh0JykgfHwgJycpOwogICAgICAgIH0pOwogICAgICB9CiAgICApOwogICAgQXJyYXkucHJvdG90eXBlLmZvckVhY2guY2FsbCgKICAgICAgc2hlZXQucXVlcnlTZWxlY3RvckFsbCgnW2RhdGEtdHctc3RyYXRlZ3ldJyksCiAgICAgIGZ1bmN0aW9uIChidG4pIHsKICAgICAgICBidG4uYWRkRXZlbnRMaXN0ZW5lcignY2xpY2snLCBmdW5jdGlvbiAoKSB7CiAgICAgICAgICBjb25uZWN0V2l0aChidG4uZ2V0QXR0cmlidXRlKCdkYXRhLXR3LXN0cmF0ZWd5JykpOwogICAgICAgIH0pOwogICAgICB9CiAgICApOwogICAgQXJyYXkucHJvdG90eXBlLmZvckVhY2guY2FsbCgKICAgICAgc2hlZXQucXVlcnlTZWxlY3RvckFsbCgnW2RhdGEtdHctd2FsbGV0XScpLAogICAgICBmdW5jdGlvbiAoYnRuKSB7CiAgICAgICAgYnRuLmFkZEV2ZW50TGlzdGVuZXIoJ2NsaWNrJywgZnVuY3Rpb24gKCkgewogICAgICAgICAgY29ubmVjdEV4dGVybmFsKAogICAgICAgICAgICBidG4uZ2V0QXR0cmlidXRlKCdkYXRhLXR3LXdhbGxldCcpLAogICAgICAgICAgICBidG4uZ2V0QXR0cmlidXRlKCdkYXRhLXR3LXdhbGxldC1uYW1lJykgfHwgJ3lvdXIgd2FsbGV0JwogICAgICAgICAgKTsKICAgICAgICB9KTsKICAgICAgfQogICAgKTsKICAgIEFycmF5LnByb3RvdHlwZS5mb3JFYWNoLmNhbGwoCiAgICAgIHNoZWV0LnF1ZXJ5U2VsZWN0b3JBbGwoJ1tkYXRhLXR3LXdhbGxldGNvbm5lY3RdJyksCiAgICAgIGZ1bmN0aW9uIChidG4pIHsKICAgICAgICBidG4uYWRkRXZlbnRMaXN0ZW5lcignY2xpY2snLCBmdW5jdGlvbiAoKSB7CiAgICAgICAgICBjb25uZWN0V2FsbGV0Q29ubmVjdCgKICAgICAgICAgICAgYnRuLmdldEF0dHJpYnV0ZSgnZGF0YS10dy13YWxsZXQtbmFtZScpIHx8ICdXYWxsZXQgQ29ubmVjdCcKICAgICAgICAgICk7CiAgICAgICAgfSk7CiAgICAgIH0KICAgICk7CiAgICBkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgndHctZW1haWwtZm9ybScpCiAgICAgIC5hZGRFdmVudExpc3RlbmVyKCdzdWJtaXQnLCBmdW5jdGlvbiAoZSkgewogICAgICAgIGUucHJldmVudERlZmF1bHQoKTsKICAgICAgICBzZW5kRW1haWxDb2RlKCk7CiAgICAgIH0pOwogICAgZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoJ3R3LWVtYWlsLXZlcmlmeScpCiAgICAgIC5hZGRFdmVudExpc3RlbmVyKCdjbGljaycsIGZ1bmN0aW9uICgpIHsKICAgICAgICB2YXIgZW1haWwgPSBlbWFpbElucHV0LnZhbHVlLnRyaW0oKTsKICAgICAgICB2YXIgY29kZSA9IGNvZGVJbnB1dC52YWx1ZS50cmltKCk7CiAgICAgICAgaWYgKCFlbWFpbCB8fCAhY29kZSkgewogICAgICAgICAgc2V0U3RhdHVzKCdFbnRlciB5b3VyIGVtYWlsIGFuZCB0aGUgY29kZSBzZW50IHRvIGl0LicsIHRydWUpOwogICAgICAgICAgcmV0dXJuOwogICAgICAgIH0KICAgICAgICBjb25uZWN0V2l0aCgnZW1haWwnLCB7IGVtYWlsOiBlbWFpbCwgdmVyaWZpY2F0aW9uQ29kZTogY29kZSB9KTsKICAgICAgfSk7CiAgICBkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgndHctY2xvc2UnKQogICAgICAuYWRkRXZlbnRMaXN0ZW5lcignY2xpY2snLCBjbG9zZVNoZWV0KTsKICAgIGJhY2tkcm9wLmFkZEV2ZW50TGlzdGVuZXIoJ2NsaWNrJywgY2xvc2VTaGVldCk7CiAgICBkb2N1bWVudC5hZGRFdmVudExpc3RlbmVyKCdrZXlkb3duJywgZnVuY3Rpb24gKGUpIHsKICAgICAgaWYgKGUua2V5ID09PSAnRXNjYXBlJykgY2xvc2VTaGVldCgpOwogICAgfSk7CiAgfQoKICByZXR1cm4gewogICAgQ0xJRU5UX0lEOiBDTElFTlRfSUQsCiAgICBUV19WRVJTSU9OOiBUV19WRVJTSU9OLAogICAgQ0hBSU5fSURfRVRIRVJFVU06IENIQUlOX0lEX0VUSEVSRVVNLAogICAgQ0hBSU5fSURfQlNDOiBDSEFJTl9JRF9CU0MsCiAgICBvcGVuOiBvcGVuU2hlZXQsCiAgICBjbG9zZTogY2xvc2VTaGVldCwKICAgIGRpc2Nvbm5lY3Q6IGRpc2Nvbm5lY3QsCiAgICBjb25uZWN0V2l0aDogY29ubmVjdFdpdGgsCiAgICBjb25uZWN0RXh0ZXJuYWw6IGNvbm5lY3RFeHRlcm5hbCwKICAgIGNvbm5lY3RXYWxsZXRDb25uZWN0OiBjb25uZWN0V2FsbGV0Q29ubmVjdCwKICAgIGxpbmtQcm9maWxlOiBsaW5rUHJvZmlsZSwKICAgIGdldFByb2ZpbGVzOiBnZXRQcm9maWxlcywKICAgIHNlbmRFbWFpbENvZGU6IHNlbmRFbWFpbENvZGUsCiAgICBsb2FkU2RrOiBsb2FkU2RrLAogICAgZ2V0QWRkcmVzczogZ2V0QWRkcmVzcywKICAgIGdldEFjY291bnQ6IGdldEFjY291bnQsCiAgICBnZXRXYWxsZXQ6IGdldFdhbGxldCwKICAgIGdldFdhbGxldE5hbWU6IGdldFdhbGxldE5hbWUsCiAgICBnZXRXYWxsZXRJZDogZ2V0V2FsbGV0SWQsCiAgICB0cnVuY2F0ZUFkZHJlc3M6IHRydW5jYXRlQWRkcmVzcywKICAgIHNtYXJ0QWNjb3VudEVuYWJsZWQ6IHNtYXJ0QWNjb3VudEVuYWJsZWQsCiAgICBvbkNvbm5lY3Q6IG9uQ29ubmVjdAogIH07Cn0pKCk7CgovKiBCYWNrLWNvbXBhdGliaWxpdHkgYWxpYXM6IEx1eGVWYXVsdCdzIGV4aXN0aW5nIGNvZGUgcmVmZXJzIHRvIHRoZQogICBob29rIGFzIHdpbmRvdy5MdXhlVmF1bHRUaGlyZHdlYi4gKi8Kd2luZG93Lkx1eGVWYXVsdFRoaXJkd2ViID0gd2luZG93LlRoaXJkd2ViQ29ubmVjdEhvb2s7Cg=="></script>
+    <script src="data:application/javascript;base64,LyogPT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PQogICBUaGlyZHdlYkNvbm5lY3RIb29rIOKAlCB0aGUgcmV1c2FibGUgVGhpcmRXZWIgQ29ubmVjdCBob29rIGZvciBMdXhlVmF1bHQKICAgYW5kIGZvciB0aGUgTUFQIFRoaXJkV2ViIFNlY3VyZSBDb25uZWN0IGJ1dHRvbi4KCiAgIFRoaXMgaXMgYSBkaXN0aW5jdCwgc2VsZi1jb250YWluZWQgbW9kdWxlLiBJdCBydW5zIHRoZSBjb25uZWN0IGJ1dHRvbjoKICAgdGhlIHJlYWwgVGhpcmRXZWIgdjUgd2FsbGV0IGZsb3dzIHRocm91Z2ggdGhlIFNESydzIGRvY3VtZW50ZWQKICAgbm9uLVJlYWN0IHBhdGggKHBvcnRhbC50aGlyZHdlYi5jb20sIFR5cGVTY3JpcHQgU0RLKToKICAgY3JlYXRlVGhpcmR3ZWJDbGllbnQgKyBpbkFwcFdhbGxldCArIHdhbGxldC5jb25uZWN0KHsgY2xpZW50LCBzdHJhdGVneSB9KQogICBmb3IgdGhlIGluLWFwcCB3YWxsZXQgKHNvY2lhbCBPQXV0aCDigJQgR29vZ2xlLCBBcHBsZSwgRmFjZWJvb2sg4oCUIGVtYWlsLAogICBhbmQgcGFzc2tleSksIGFuZCBjcmVhdGVXYWxsZXQoaWQpICsgd2FsbGV0LmNvbm5lY3QoeyBjbGllbnQgfSkgZm9yIHRoZQogICBleHRlcm5hbCB3YWxsZXRzLiBUaGUgUm9iaW5ob29kIGVudHJ5IGlzIGNyZWF0ZVdhbGxldCB3aXRoIHRoZSBTREsncwogICBSb2Jpbmhvb2QgV2FsbGV0IElELCAiY29tLnJvYmluaG9vZC53YWxsZXQiOiBSb2Jpbmhvb2QgaXMgcmVhY2hlZAogICB0aHJvdWdoIFdhbGxldENvbm5lY3QsIGJ1dCBwb2ludGVkIGF0IHRoZSBSb2Jpbmhvb2QgYXBwIGl0c2VsZiAodGhlCiAgIGFwcCBuYW1lZCBzaW1wbHkgIldhbGxldCIgb24gdGhlIG1lbWJlcidzIGRldmljZSkg4oCUIHRoZSBTREsKICAgZGVlcC1saW5rcyB0byB0aGF0IGFwcCBpbnN0ZWFkIG9mIG9wZW5pbmcgdGhlIGdlbmVyaWMgV2FsbGV0Q29ubmVjdAogICBtb2RhbCwgd2hvc2Ugd2FsbGV0IGxpc3QgcmVvcGVucyB3aGljaGV2ZXIgd2FsbGV0IHdhcyBjb25uZWN0ZWQKICAgbGFzdCAoTWV0YU1hc2ssIGluIHRoZSBtZW1iZXIncyByZXBvcnRlZCB0ZXN0KS4gQSBnZW5lcmljCiAgIFdhbGxldENvbm5lY3QgZmxvdyAoY3JlYXRlV2FsbGV0KCJ3YWxsZXRDb25uZWN0Iikgd2l0aCB0aGUgb2ZmaWNpYWwKICAgUVIgbW9kYWwpIHJlbWFpbnMgYXZhaWxhYmxlIGFzIGNvbm5lY3RXYWxsZXRDb25uZWN0IGJlbG93LCBidXQgdGhlCiAgIEx1eGVWYXVsdCBzaGVldCBkb2VzIG5vdCB1c2UgaXQuIFRoZSBDb25uZWN0QnV0dG9uIGlzIFJlYWN0LW9ubHksCiAgIHNvIGl0IGlzIG5vdCB1c2VkLgoKICAgQ09ORklHVVJBVElPTiAoZml4ZWQgZm9yIHRoZSBNQVAgLyBMdXhlVmF1bHQgZWNvc3lzdGVtKQogICAtIFB1YmxpYyBNQVAgY2xpZW50IElEIG9ubHk6IGRiYzQzZjRkMmJiZDllZGUyNGZlNGI0YTBjZDZlYTk5LgogICAgIE5vIHNlY3JldCBrZXkgZXZlciBhcHBlYXJzIGhlcmU7IHRoZSBzZWNyZXQga2V5IGlzIHNlcnZlci1zaWRlIG9ubHkuCiAgIC0gVGhpcmRXZWIgU0RLIHZlcnNpb246IDUuMTAzLjAsIGxvYWRlZCBsYXppbHkgZnJvbQogICAgIGh0dHBzOi8vZXNtLnNoL3RoaXJkd2ViQDUuMTAzLjAgdmlhIGR5bmFtaWMgaW1wb3J0KCkgb25seSB3aGVuIGEKICAgICBjb25uZWN0IGNvbnRyb2wgaXMgdGFwcGVkLiBUaGlzIGZpbGUgaXRzZWxmIGlzIGEgY2xhc3NpYyBzY3JpcHQuCiAgIC0gQ2hhaW4gcGF0aDogZXZlcnl0aGluZyBjb25uZWN0cyB0aHJvdWdoIEV0aGVyZXVtIG1haW5uZXQKICAgICAoY2hhaW4gSUQgMSkgZmlyc3QsIHRoZW4gcm9sbHMgdG8gQk5CIFNtYXJ0IENoYWluIChjaGFpbiBJRCA1NikuCiAgICAgVGhlIFNESyBjaGFpbiBkZWZpbml0aW9ucyBhcmUgZXhwb3NlZCBvbiB0aGUgbG9hZGVkIFNESyBvYmplY3QKICAgICAobG9hZFNkaygpIHJlc29sdmVzIHRvIHsgY2xpZW50LCBldGhDaGFpbiwgYnNjQ2hhaW4sIC4uLiB9KS4KCiAgIERPTSBDT05UUkFDVCAodGhlIGNvbm5lY3Qgc2hlZXQgbWFya3VwIHRoZSBob29rIGRyaXZlcykKICAgVGhlIGhvc3QgcGFnZSBwcm92aWRlcyBvbmUgY29ubmVjdCBzaGVldCB3aXRoIHRoZXNlIGlkczoKICAgICAjdHctYmFja2Ryb3AsICN0dy1zaGVldCwgI3R3LWNvbnRleHQsICN0dy1zdGF0dXMsICN0dy1jbG9zZSwKICAgICAjdHctZW1haWwtZm9ybSwgI3R3LWVtYWlsLCAjdHctY29kZS1maWVsZCwgI3R3LWNvZGUtYWN0aW9ucywKICAgICAjdHctY29kZSwgI3R3LWVtYWlsLXZlcmlmeQogICBJbnNpZGUgI3R3LXNoZWV0OgogICAgIC0gYnV0dG9ucyB3aXRoIFtkYXRhLXR3LXN0cmF0ZWd5PSJnb29nbGV8YXBwbGV8ZmFjZWJvb2t8cGFzc2tleSJdCiAgICAgICBydW4gdGhlIGluLWFwcCB3YWxsZXQgc3RyYXRlZ2llczsKICAgICAtIGJ1dHRvbnMgd2l0aCBbZGF0YS10dy13YWxsZXQ9Ijx3YWxsZXQgaWQ+Il0gYW5kCiAgICAgICBbZGF0YS10dy13YWxsZXQtbmFtZT0iPGxhYmVsPiJdIHJ1biBleHRlcm5hbCB3YWxsZXRzLiBEb2N1bWVudGVkCiAgICAgICBUaGlyZFdlYiB2NSB3YWxsZXQgSURzOiBNZXRhTWFzayAiaW8ubWV0YW1hc2siLAogICAgICAgQ29pbmJhc2UgV2FsbGV0ICJjb20uY29pbmJhc2Uud2FsbGV0IiwKICAgICAgIFRydXN0IFdhbGxldCAiY29tLnRydXN0d2FsbGV0LmFwcCIsCiAgICAgICBSb2Jpbmhvb2QgV2FsbGV0ICJjb20ucm9iaW5ob29kLndhbGxldCIgKFJvYmluaG9vZCByZWFjaGVkCiAgICAgICB0aHJvdWdoIFdhbGxldENvbm5lY3QsIGRlZXAtbGlua2luZyB0byB0aGUgUm9iaW5ob29kIGFwcCkuCiAgICAgLSBhIGJ1dHRvbiB3aXRoIFtkYXRhLXR3LXdhbGxldGNvbm5lY3RdIGFuZAogICAgICAgW2RhdGEtdHctd2FsbGV0LW5hbWU9IjxsYWJlbD4iXSBydW5zIHRoZSBnZW5lcmljIFdhbGxldENvbm5lY3QKICAgICAgIGZsb3cgKHRoZSBTREsncyBnZW5lcmljIFdhbGxldENvbm5lY3Qgd2FsbGV0LCBJRAogICAgICAgIndhbGxldENvbm5lY3QiKS4gVGhlIEx1eGVWYXVsdCBzaGVldCBjYXJyaWVzIG5vIHN1Y2ggYnV0dG9uOgogICAgICAgaXRzIFdhbGxldENvbm5lY3Qgcm91dGUgaXMgdGhlIFJvYmluaG9vZCBlbnRyeSBhYm92ZS4KICAgQW55d2hlcmUgaW4gdGhlIGhvc3QgcGFnZToKICAgICAtIGFueSBlbGVtZW50IHdpdGggW2RhdGEtdHctY29ubmVjdF0gYW5kIGFuIG9wdGlvbmFsCiAgICAgICBbZGF0YS10dy1jb250ZXh0PSIuLi4iXSBsYWJlbCBvcGVucyB0aGUgY29ubmVjdCBzaGVldC4KCiAgIElOVEVSRkFDRSDigJQgd2luZG93LlRoaXJkd2ViQ29ubmVjdEhvb2sKICAgICBDTElFTlRfSUQgICAgICAgICAgICBzdHJpbmcgIHRoZSBwdWJsaWMgTUFQIGNsaWVudCBJRCBhYm92ZQogICAgIFRXX1ZFUlNJT04gICAgICAgICAgIHN0cmluZyAgdGhlIHBpbm5lZCBTREsgdmVyc2lvbgogICAgIENIQUlOX0lEX0VUSEVSRVVNICAgIG51bWJlciAgMQogICAgIENIQUlOX0lEX0JTQyAgICAgICAgIG51bWJlciAgNTYKICAgICBvcGVuKGNvbnRleHRMYWJlbCkgICBvcGVuIHRoZSBjb25uZWN0IHNoZWV0IChvcHRpb25hbCBjb250ZXh0IHRleHQpCiAgICAgY2xvc2UoKSAgICAgICAgICAgICAgY2xvc2UgdGhlIGNvbm5lY3Qgc2hlZXQKICAgICBkaXNjb25uZWN0KCkgICAgICAgICBkaXNjb25uZWN0IHRoZSBjb25uZWN0ZWQgd2FsbGV0LCBpZiBhbnkKICAgICBjb25uZWN0V2l0aChzdHJhdGVneSwgZXh0cmE/KQogICAgICAgICAgICAgICAgICAgICAgICAgIHJ1biBhbiBpbi1hcHAgc3RyYXRlZ3k6CiAgICAgICAgICAgICAgICAgICAgICAgICAgImdvb2dsZSIgfCAiYXBwbGUiIHwgImZhY2Vib29rIiB8ICJwYXNza2V5IiB8CiAgICAgICAgICAgICAgICAgICAgICAgICAgImVtYWlsIiAoZXh0cmEgPSB7IGVtYWlsLCB2ZXJpZmljYXRpb25Db2RlIH0pCiAgICAgY29ubmVjdEV4dGVybmFsKHdhbGxldElkLCB3YWxsZXROYW1lKQogICAgICAgICAgICAgICAgICAgICAgICAgIGNvbm5lY3QgYW4gZXh0ZXJuYWwgd2FsbGV0IGJ5IGl0cyBUaGlyZFdlYiBJRAogICAgIGNvbm5lY3RXYWxsZXRDb25uZWN0KHdhbGxldE5hbWUpCiAgICAgICAgICAgICAgICAgICAgICAgICAgY29ubmVjdCB0aHJvdWdoIHRoZSBnZW5lcmljIFdhbGxldENvbm5lY3QKICAgICAgICAgICAgICAgICAgICAgICAgICB3YWxsZXQgKGNyZWF0ZVdhbGxldCgid2FsbGV0Q29ubmVjdCIpKSBvcGVuZWQKICAgICAgICAgICAgICAgICAgICAgICAgICB3aXRoIGl0cyBvZmZpY2lhbCBRUiBtb2RhbCwgd2hlcmUgdGhlIG1lbWJlcgogICAgICAgICAgICAgICAgICAgICAgICAgIHBpY2tzIG9yIHNjYW5zIHdpdGggdGhlaXIgV2FsbGV0Q29ubmVjdAogICAgICAgICAgICAgICAgICAgICAgICAgIHdhbGxldC4gUmV0YWluZWQgZm9yIGhvc3RzIHRoYXQgd2FudCB0aGUKICAgICAgICAgICAgICAgICAgICAgICAgICBnZW5lcmljIG1vZGFsOyB0aGUgTHV4ZVZhdWx0IHNoZWV0IGluc3RlYWQKICAgICAgICAgICAgICAgICAgICAgICAgICBwb2ludHMgaXRzIFdhbGxldENvbm5lY3Qgcm91dGUgYXQgUm9iaW5ob29kCiAgICAgICAgICAgICAgICAgICAgICAgICAgV2FsbGV0IHZpYSBjb25uZWN0RXh0ZXJuYWwgd2l0aCB0aGUKICAgICAgICAgICAgICAgICAgICAgICAgICAiY29tLnJvYmluaG9vZC53YWxsZXQiIElECiAgICAgc2VuZEVtYWlsQ29kZSgpICAgICAgc2VuZCB0aGUgZW1haWwgc2lnbi1pbiBjb2RlIChyZWFkcyAjdHctZW1haWwpCiAgICAgbG9hZFNkaygpICAgICAgICAgICAgUHJvbWlzZSBmb3IgdGhlIGxvYWRlZCBTREsgb2JqZWN0OgogICAgICAgICAgICAgICAgICAgICAgICAgIHsgY2xpZW50LCBpbkFwcFdhbGxldCwgY3JlYXRlV2FsbGV0LAogICAgICAgICAgICAgICAgICAgICAgICAgICAgcHJlQXV0aGVudGljYXRlLCBoYXNTdG9yZWRQYXNza2V5LAogICAgICAgICAgICAgICAgICAgICAgICAgICAgZ2V0Q29udHJhY3QsIHJlYWRDb250cmFjdCwKICAgICAgICAgICAgICAgICAgICAgICAgICAgIGdldFdhbGxldEJhbGFuY2UsIGxpbmtQcm9maWxlLAogICAgICAgICAgICAgICAgICAgICAgICAgICAgZ2V0UHJvZmlsZXMsIHByZXBhcmVDb250cmFjdENhbGwsCiAgICAgICAgICAgICAgICAgICAgICAgICAgICBzZW5kVHJhbnNhY3Rpb24sIHByZXBhcmVUcmFuc2FjdGlvbiwKICAgICAgICAgICAgICAgICAgICAgICAgICAgIGdldENvbnRyYWN0RXZlbnRzLCB0cmFuc2ZlckV2ZW50LAogICAgICAgICAgICAgICAgICAgICAgICAgICAgZ2V0UnBjQ2xpZW50LCBldGhHZXRCbG9ja0J5TnVtYmVyLAogICAgICAgICAgICAgICAgICAgICAgICAgICAgZXRoQ2hhaW4sIGJzY0NoYWluIH0KICAgICAgICAgICAgICAgICAgICAgICAgICBUaGUgbGFzdCBmb3VyIGFyZSB0aGUgc3RhdGVtZW50IHJlYWRzOgogICAgICAgICAgICAgICAgICAgICAgICAgIGdldENvbnRyYWN0RXZlbnRzIChmcm9tIHRoZSBtYWluIGVudHJ5KQogICAgICAgICAgICAgICAgICAgICAgICAgIHdpdGggdGhlIEVSQy0yMCB0cmFuc2ZlckV2ZW50IChmcm9tIHRoZQogICAgICAgICAgICAgICAgICAgICAgICAgIGV4dGVuc2lvbnMvZXJjMjAgZW50cnkpIGxpc3RzIGEgdG9rZW4ncwogICAgICAgICAgICAgICAgICAgICAgICAgIFRyYW5zZmVyIGV2ZW50cywgYW5kIGdldFJwY0NsaWVudCArCiAgICAgICAgICAgICAgICAgICAgICAgICAgZXRoR2V0QmxvY2tCeU51bWJlciAoZnJvbSB0aGUgcnBjIGVudHJ5KQogICAgICAgICAgICAgICAgICAgICAgICAgIHJlYWQgYSBibG9jaydzIHRpbWVzdGFtcCDigJQgdG9nZXRoZXIgdGhleQogICAgICAgICAgICAgICAgICAgICAgICAgIGxldCBhIGhvc3QgcGFnZSBsaXN0IHRoZSBjb25uZWN0ZWQKICAgICAgICAgICAgICAgICAgICAgICAgICB3YWxsZXQncyBvd24gdG9rZW4gbW92ZW1lbnRzIHdpdGggZGF0ZXMsCiAgICAgICAgICAgICAgICAgICAgICAgICAgdGhyb3VnaCB0aGUgc2FtZSBjbGllbnQgYW5kIGNoYWlucyBhcwogICAgICAgICAgICAgICAgICAgICAgICAgIHRoZSBiYWxhbmNlIHJlYWRzLgogICAgIGxpbmtQcm9maWxlKHN0cmF0ZWd5LCBleHRyYT8pCiAgICAgICAgICAgICAgICAgICAgICAgICAgbGluayBhIG5ldyBzaWduLWluIG1ldGhvZCAoVGhpcmRXZWIncwogICAgICAgICAgICAgICAgICAgICAgICAgIGRvY3VtZW50ZWQgbGlua1Byb2ZpbGUpIHRvIHRoZSBjb25uZWN0ZWQKICAgICAgICAgICAgICAgICAgICAgICAgICBpbi1hcHAgd2FsbGV0LCBzbyB0aGF0IG1ldGhvZCBjYW4gdGhlbgogICAgICAgICAgICAgICAgICAgICAgICAgIHNpZ24gaW50byB0aGUgc2FtZSB3YWxsZXQg4oCUIHRoZSByZWNvdmVyeSAvCiAgICAgICAgICAgICAgICAgICAgICAgICAgYmFja3VwIG1lY2hhbmlzbSBpbi1hcHAgd2FsbGV0cyBzdXBwb3J0LgogICAgICAgICAgICAgICAgICAgICAgICAgIGV4dHJhIGlzIG1lcmdlZCBpbnRvIHRoZSBsaW5rIGFyZ3VtZW50cwogICAgICAgICAgICAgICAgICAgICAgICAgIChlLmcuIHsgdHlwZTogInNpZ24tdXAiIH0gZm9yIGEgcGFzc2tleSkuCiAgICAgZ2V0UHJvZmlsZXMoKSAgICAgICAgUHJvbWlzZSBmb3IgdGhlIHByb2ZpbGVzIGxpbmtlZCB0byB0aGUKICAgICAgICAgICAgICAgICAgICAgICAgICBjb25uZWN0ZWQgaW4tYXBwIHdhbGxldCwgb3IgbnVsbCB3aGVuIHRoZQogICAgICAgICAgICAgICAgICAgICAgICAgIFNESyBsb2FkIGRvZXMgbm90IHByb3ZpZGUgaXQuCiAgICAgZ2V0QWRkcmVzcygpICAgICAgICAgY29ubmVjdGVkIHdhbGxldCBhZGRyZXNzLCBvciBudWxsCiAgICAgZ2V0QWNjb3VudCgpICAgICAgICAgY29ubmVjdGVkIGFjY291bnQgb2JqZWN0LCBvciBudWxsCiAgICAgZ2V0V2FsbGV0KCkgICAgICAgICAgdGhlIGFjdGl2ZSB3YWxsZXQgKGV4dGVybmFsIGZpcnN0KSwgb3IgbnVsbAogICAgIGdldFdhbGxldE5hbWUoKSAgICAgIHRoZSB3YWxsZXQgYXBwIHRoZSBtZW1iZXIgY29ubmVjdGVkIHdpdGgg4oCUCiAgICAgICAgICAgICAgICAgICAgICAgICAgIk1ldGFNYXNrIiwgIkNvaW5iYXNlIFdhbGxldCIsICJUcnVzdCBXYWxsZXQiLAogICAgICAgICAgICAgICAgICAgICAgICAgIG9yICJSb2Jpbmhvb2QgV2FsbGV0IiBmb3IgYW4gZXh0ZXJuYWwgd2FsbGV0LAogICAgICAgICAgICAgICAgICAgICAgICAgICJXYWxsZXQgQ29ubmVjdCIgZm9yIGEgZ2VuZXJpYyBXYWxsZXRDb25uZWN0CiAgICAgICAgICAgICAgICAgICAgICAgICAgY29ubmVjdGlvbiwgIlRoaXJkV2ViIFdhbGxldCIgZm9yIHRoZSBpbi1hcHAKICAgICAgICAgICAgICAgICAgICAgICAgICB3YWxsZXQg4oCUIG9yIG51bGwgd2hlbiBubyB3YWxsZXQgaXMgY29ubmVjdGVkLiBUaGlzIGlzIHRoZSBodW1hbi1yZWFkYWJsZSBsYWJlbCB0aGUKICAgICAgICAgICAgICAgICAgICAgICAgICBob3N0IGFwcCBzaG93cyBpbnN0ZWFkIG9mIHRoZSBoZXggYWRkcmVzcy4KICAgICBnZXRXYWxsZXRJZCgpICAgICAgICB0aGUgY29ubmVjdGVkIHdhbGxldCdzIFRoaXJkV2ViIElELCBvciBudWxsCiAgICAgdHJ1bmNhdGVBZGRyZXNzKGEpICAgYW4gYWRkcmVzcyBzaG9ydGVuZWQgdG8gMTAgY2hhcmFjdGVycyBvZiB0aGUKICAgICAgICAgICAgICAgICAgICAgICAgICBhZGRyZXNzIGl0c2VsZjogdGhlIGZpcnN0IDYsIGFuIGVsbGlwc2lzLCBhbmQKICAgICAgICAgICAgICAgICAgICAgICAgICB0aGUgbGFzdCA0IChlLmcuIDB4NjhhMOKApjQ2RjIpCiAgICAgb25Db25uZWN0KGZuKSAgICAgICAgcmVnaXN0ZXIgYSBjYWxsYmFjayBydW4gYWZ0ZXIgZXZlcnkgY29tcGxldGVkCiAgICAgICAgICAgICAgICAgICAgICAgICAgY29ubmVjdGlvbiwgY2FsbGVkIGFzIGZuKGFkZHJlc3MsIHdhbGxldE5hbWUpLgogICAgICAgICAgICAgICAgICAgICAgICAgIFJlZ2lzdGVyIGJlZm9yZSB0aGUgbWVtYmVyIGNvbm5lY3RzLiBUaGlzIGlzCiAgICAgICAgICAgICAgICAgICAgICAgICAgaG93IGEgaG9zdCBhcHAgKEx1eGVWYXVsdCwgb3IgTUFQJ3MgU2VjdXJlCiAgICAgICAgICAgICAgICAgICAgICAgICAgQ29ubmVjdCBidXR0b24pIHJlY2VpdmVzIHRoZSBzaWduZWQtaW4gYWRkcmVzcwogICAgICAgICAgICAgICAgICAgICAgICAgIGFuZCB0aGUgd2FsbGV0IGFwcCBpdCBjYW1lIGZyb20uCiAgIEEgY29tcGxldGVkIGNvbm5lY3Rpb24gY2xvc2VzIHRoZSBzaGVldCBhbmQgcnVucyB0aGUgb25Db25uZWN0CiAgIGNhbGxiYWNrcyB3aXRoIHRoZSB3YWxsZXQgYWRkcmVzcy4gSWYgdGhlIFNESyBjYW5ub3QgcnVuIHdoZXJlIHRoZQogICBwYWdlIGlzIGVtYmVkZGVkIChpdHMgT0F1dGggcG9wdXAgLyBzaWduLWluIHdpbmRvdywgb3IgdGhlIGV4dGVybmFsCiAgIHdhbGxldCdzIG93biB3aW5kb3csIGJsb2NrZWQpLCB0aGUgc2hlZXQgc2F5cyBzbyBwbGFpbmx5IGFuZCBub3RoaW5nCiAgIGlzIGZha2VkIGFzIGNvbm5lY3RlZC4KCiAgIE9ORSBDT05ORUNUSU9OLCBIRUxECiAgIFRoZSBtZW1iZXIgc2lnbnMgaW4gb25jZSwgYXQgdGhlIGJlZ2lubmluZy4gVGhlIGNvbm5lY3Rpb24gaXMKICAgc3RhdGljIGZyb20gdGhlbiBvbjogYSBbZGF0YS10dy1jb25uZWN0XSBjb250cm9sIHRhcHBlZCB3aGlsZSBhCiAgIHdhbGxldCBpcyBhbHJlYWR5IGNvbm5lY3RlZCBkb2VzIE5PVCByZW9wZW4gdGhlIGNvbm5lY3Qgc2hlZXQg4oCUCiAgIHRoZSBhY3Rpb24gaXQgYmVsb25ncyB0byBydW5zIGZyb20gdGhlIGVzdGFibGlzaGVkIGNvbm5lY3Rpb24uCiAgIFRoZSBzaGVldCBvcGVucyBvbmx5IHdoZW4gbm8gd2FsbGV0IGlzIGNvbm5lY3RlZC4KCiAgIFNNQVJUIEFDQ09VTlQgUFJFRkVSRU5DRQogICBUaGUgaG9zdCBwYWdlIHN0b3JlcyBvbmUgc2hhcmVkIHByZWZlcmVuY2UgaW4gbG9jYWxTdG9yYWdlCiAgIHVuZGVyICJsdXhldmF1bHQtc21hcnQtYWNjb3VudCIgKCJvbiIgLyAib2ZmIjsgb2ZmIGJ5IGRlZmF1bHQsCiAgIHNvIGNvbm5lY3Rpb25zIHJ1biBleGFjdGx5IGFzIGFib3ZlIHVudGlsIHRoZSBtZW1iZXIgdHVybnMgaXQKICAgb24gaW4gU2V0dGluZ3Mgb3IgTW9uZXkpLiBUaGlzIGhvb2sgcmVhZHMgdGhhdCBzYW1lIGtleSBhdAogICBjb25uZWN0IHRpbWUuIFdoaWxlIGl0IGlzIG9uLCB0aGUgY29ubmVjdGlvbiBpcyBtYWRlIGFzIGEKICAgVGhpcmRXZWIgc21hcnQgYWNjb3VudCBvbiBCTkIgU21hcnQgQ2hhaW4gKGNoYWluIElEIDU2KSB3aXRoCiAgIGdhcyBzcG9uc29yZWQgdGhyb3VnaCB0aGUgVGhpcmRXZWIgcHJvamVjdAogICAoc3BvbnNvckdhczogdHJ1ZSk6IHRoZSBpbi1hcHAgd2FsbGV0IHRocm91Z2ggaXRzIGRvY3VtZW50ZWQKICAgc21hcnRBY2NvdW50IGNyZWF0aW9uIG9wdGlvbiwgYW5kIGFuIGV4dGVybmFsIHdhbGxldCBieQogICB3cmFwcGluZyBpdHMgY29ubmVjdGVkIGFjY291bnQgaW4gdGhlIFNESydzIHNtYXJ0V2FsbGV0LgogICBUaGUgcHJlZmVyZW5jZSBhcHBsaWVzIGF0IGNvbm5lY3QgdGltZSBvbmx5IOKAlCB0b2dnbGluZyBpdAogICBuZXZlciBjaGFuZ2VzIGEgY29ubmVjdGlvbiBhbHJlYWR5IGhlbGQ7IGl0IHRha2VzIGVmZmVjdCB0aGUKICAgbmV4dCB0aW1lIHRoZSBtZW1iZXIgY29ubmVjdHMuIHNtYXJ0QWNjb3VudEVuYWJsZWQoKSBvbiB0aGUKICAgcmV0dXJuZWQgaW50ZXJmYWNlIHJlcG9ydHMgdGhlIHByZWZlcmVuY2UgYXMgcmVhZCBoZXJlLgoKICAgQkFDSy1DT01QQVRJQklMSVRZCiAgIHdpbmRvdy5MdXhlVmF1bHRUaGlyZHdlYiBpcyBrZXB0IGFzIGFuIGFsaWFzIG9mIHRoaXMgc2FtZSBvYmplY3QuCiAgID09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0gKi8Kd2luZG93LlRoaXJkd2ViQ29ubmVjdEhvb2sgPSAoZnVuY3Rpb24gKCkgewogIHZhciBDTElFTlRfSUQgPSAnZGJjNDNmNGQyYmJkOWVkZTI0ZmU0YjRhMGNkNmVhOTknOwogIHZhciBUV19WRVJTSU9OID0gJzUuMTAzLjAnOwogIHZhciBUV19CQVNFID0gJ2h0dHBzOi8vZXNtLnNoL3RoaXJkd2ViQCcgKyBUV19WRVJTSU9OOwogIHZhciBDSEFJTl9JRF9FVEhFUkVVTSA9IDE7CiAgdmFyIENIQUlOX0lEX0JTQyA9IDU2OwoKICB2YXIgc2RrUHJvbWlzZSA9IG51bGw7CiAgdmFyIHdhbGxldCA9IG51bGw7CiAgdmFyIGV4dFdhbGxldCA9IG51bGw7CiAgdmFyIHNtYXJ0V2FsbGV0SW5zdGFuY2UgPSBudWxsOwogIHZhciBpbkFwcFNtYXJ0TW9kZSA9IGZhbHNlOwogIHZhciBhY2NvdW50ID0gbnVsbDsKICB2YXIgYWN0aXZlV2FsbGV0TmFtZSA9IG51bGw7CiAgdmFyIGFjdGl2ZVdhbGxldElkID0gbnVsbDsKICB2YXIgY29udGV4dExhYmVsID0gJyc7CiAgdmFyIGNvbm5lY3RDYWxsYmFja3MgPSBbXTsKCiAgLyogV2FsbGV0IGFwcCBsYWJlbHMgYnkgVGhpcmRXZWIgd2FsbGV0IElEIOKAlCB0aGUgbmFtZSBvZiB0aGUgYXBwCiAgICAgdGhlIG1lbWJlciBjb25uZWN0ZWQgd2l0aCwgc2hvd24gaW4gcGxhY2Ugb2YgdGhlIGhleCBhZGRyZXNzLiAqLwogIHZhciBXQUxMRVRfTkFNRVMgPSB7CiAgICAnaW8ubWV0YW1hc2snOiAnTWV0YU1hc2snLAogICAgJ2NvbS5jb2luYmFzZS53YWxsZXQnOiAnQ29pbmJhc2UgV2FsbGV0JywKICAgICdjb20udHJ1c3R3YWxsZXQuYXBwJzogJ1RydXN0IFdhbGxldCcsCiAgICAnY29tLnJvYmluaG9vZC53YWxsZXQnOiAnUm9iaW5ob29kIFdhbGxldCcsCiAgICAnd2FsbGV0Q29ubmVjdCc6ICdXYWxsZXQgQ29ubmVjdCcsCiAgICAnaW5BcHBXYWxsZXQnOiAnVGhpcmRXZWIgV2FsbGV0JwogIH07CgogIC8qIFRoZSBzaGFyZWQgc21hcnQtYWNjb3VudCBwcmVmZXJlbmNlLCBzdG9yZWQgYnkgdGhlIGhvc3QKICAgICBwYWdlIHVuZGVyIHRoaXMga2V5ICgib24iIC8gIm9mZiIpLiBSZWFkIGF0IGNvbm5lY3QgdGltZQogICAgIG9ubHk7IGFueXRoaW5nIG90aGVyIHRoYW4gIm9uIiDigJQgaW5jbHVkaW5nIHN0b3JhZ2UgYmVpbmcKICAgICB1bmF2YWlsYWJsZSDigJQgbWVhbnMgb2ZmLCBhbmQgY29ubmVjdGlvbnMgcnVuIGV4YWN0bHkgYXMKICAgICB0aGV5IGRpZCBiZWZvcmUgdGhlIHByZWZlcmVuY2UgZXhpc3RlZC4gKi8KICB2YXIgU01BUlRfQUNDT1VOVF9LRVkgPSAnbHV4ZXZhdWx0LXNtYXJ0LWFjY291bnQnOwogIGZ1bmN0aW9uIHNtYXJ0QWNjb3VudEVuYWJsZWQoKSB7CiAgICB0cnkgewogICAgICByZXR1cm4gd2luZG93LmxvY2FsU3RvcmFnZS5nZXRJdGVtKFNNQVJUX0FDQ09VTlRfS0VZKSA9PT0gJ29uJzsKICAgIH0gY2F0Y2ggKGUpIHsgcmV0dXJuIGZhbHNlOyB9CiAgfQoKICAvKiBTaG9ydGVuIGFuIGFkZHJlc3MgdG8gMTAgY2hhcmFjdGVycyBvZiB0aGUgYWRkcmVzcyBpdHNlbGY6CiAgICAgdGhlIGZpcnN0IDYsIGFuIGVsbGlwc2lzLCBhbmQgdGhlIGxhc3QgNC4gKi8KICBmdW5jdGlvbiB0cnVuY2F0ZUFkZHJlc3MoYWRkcmVzcykgewogICAgaWYgKCFhZGRyZXNzKSByZXR1cm4gbnVsbDsKICAgIHJldHVybiBhZGRyZXNzLmxlbmd0aCA+IDEyCiAgICAgID8gYWRkcmVzcy5zbGljZSgwLCA2KSArICdcdTIwMjYnICsgYWRkcmVzcy5zbGljZSgtNCkKICAgICAgOiBhZGRyZXNzOwogIH0KCiAgdmFyIGJhY2tkcm9wLCBzaGVldCwgc3RhdHVzRWwsIGVtYWlsSW5wdXQsIGNvZGVGaWVsZCwKICAgICAgY29kZUFjdGlvbnMsIGNvZGVJbnB1dDsKCiAgZnVuY3Rpb24gc2V0U3RhdHVzKG1zZywgaXNFcnJvcikgewogICAgaWYgKCFzdGF0dXNFbCkgcmV0dXJuOwogICAgaWYgKCFtc2cpIHsgc3RhdHVzRWwuaGlkZGVuID0gdHJ1ZTsgc3RhdHVzRWwudGV4dENvbnRlbnQgPSAnJzsgcmV0dXJuOyB9CiAgICBzdGF0dXNFbC5oaWRkZW4gPSBmYWxzZTsKICAgIHN0YXR1c0VsLnRleHRDb250ZW50ID0gbXNnOwogICAgc3RhdHVzRWwuY2xhc3NMaXN0LnRvZ2dsZSgnaXMtZXJyb3InLCAhIWlzRXJyb3IpOwogIH0KICBmdW5jdGlvbiBzZXRCdXN5KGJ1c3kpIHsKICAgIGlmICghc2hlZXQpIHJldHVybjsKICAgIEFycmF5LnByb3RvdHlwZS5mb3JFYWNoLmNhbGwoCiAgICAgIHNoZWV0LnF1ZXJ5U2VsZWN0b3JBbGwoJy50dy1idG4nKSwKICAgICAgZnVuY3Rpb24gKGJ0bikgeyBidG4uZGlzYWJsZWQgPSBidXN5OyB9CiAgICApOwogIH0KCiAgLyogTG9hZCB0aGUgU0RLJ3MgRVMgbW9kdWxlcyBmcm9tIGl0cyBDRE4gYnVpbGQsIG9uY2UuCiAgICAgaW5BcHBXYWxsZXQgYW5kIGNyZWF0ZVdhbGxldCBhcmUgZXhwb3J0ZWQgZnJvbSB0aGUgbWFpbgogICAgIGVudHJ5OyB0aGUgaW4tYXBwIGhlbHBlcnMgKHByZUF1dGhlbnRpY2F0ZSwKICAgICBoYXNTdG9yZWRQYXNza2V5KSBjb21lIGZyb20gdGhlIHdhbGxldHMvaW4tYXBwIGVudHJ5LiAqLwogIGZ1bmN0aW9uIGxvYWRTZGsoKSB7CiAgICBpZiAoc2RrUHJvbWlzZSkgcmV0dXJuIHNka1Byb21pc2U7CiAgICBzZGtQcm9taXNlID0gKGFzeW5jIGZ1bmN0aW9uICgpIHsKICAgICAgdmFyIGNvcmUgPSBhd2FpdCBpbXBvcnQoVFdfQkFTRSk7CiAgICAgIHZhciBpbkFwcFdhbGxldCA9IGNvcmUuaW5BcHBXYWxsZXQ7CiAgICAgIHZhciBjcmVhdGVXYWxsZXQgPSBjb3JlLmNyZWF0ZVdhbGxldDsKICAgICAgaWYgKCFpbkFwcFdhbGxldCB8fCAhY3JlYXRlV2FsbGV0KSB7CiAgICAgICAgdmFyIHdhbGxldHNNb2QgPSBhd2FpdCBpbXBvcnQoVFdfQkFTRSArICcvd2FsbGV0cycpOwogICAgICAgIGluQXBwV2FsbGV0ID0gaW5BcHBXYWxsZXQgfHwgd2FsbGV0c01vZC5pbkFwcFdhbGxldDsKICAgICAgICBjcmVhdGVXYWxsZXQgPSBjcmVhdGVXYWxsZXQgfHwgd2FsbGV0c01vZC5jcmVhdGVXYWxsZXQ7CiAgICAgIH0KICAgICAgdmFyIHByZUF1dGhlbnRpY2F0ZSA9IGNvcmUucHJlQXV0aGVudGljYXRlIHx8IG51bGw7CiAgICAgIHZhciBoYXNTdG9yZWRQYXNza2V5ID0gY29yZS5oYXNTdG9yZWRQYXNza2V5IHx8IG51bGw7CiAgICAgIGlmICghcHJlQXV0aGVudGljYXRlIHx8ICFoYXNTdG9yZWRQYXNza2V5KSB7CiAgICAgICAgdHJ5IHsKICAgICAgICAgIHZhciBpbkFwcE1vZCA9IGF3YWl0IGltcG9ydChUV19CQVNFICsgJy93YWxsZXRzL2luLWFwcCcpOwogICAgICAgICAgcHJlQXV0aGVudGljYXRlID0gcHJlQXV0aGVudGljYXRlIHx8IGluQXBwTW9kLnByZUF1dGhlbnRpY2F0ZTsKICAgICAgICAgIGhhc1N0b3JlZFBhc3NrZXkgPSBoYXNTdG9yZWRQYXNza2V5IHx8IGluQXBwTW9kLmhhc1N0b3JlZFBhc3NrZXk7CiAgICAgICAgfSBjYXRjaCAoZSkgeyAvKiBzb2NpYWwgT0F1dGggYmVsb3cgZG9lcyBub3QgbmVlZCB0aGVtICovIH0KICAgICAgfQogICAgICAvKiBQcm9maWxlIGxpbmtpbmcgKGxpbmtQcm9maWxlIC8gZ2V0UHJvZmlsZXMg4oCUIHRoZSBpbi1hcHAKICAgICAgICAgd2FsbGV0J3MgZG9jdW1lbnRlZCB3YXkgdG8gYWRkIGEgc2lnbi1pbiBtZXRob2QgdGhhdCBjYW4KICAgICAgICAgdGhlbiByZWNvdmVyIHRoZSBzYW1lIHdhbGxldCkgYW5kIHRoZSB0cmFuc2FjdGlvbiBoZWxwZXJzCiAgICAgICAgIChwcmVwYXJlQ29udHJhY3RDYWxsIC8gc2VuZFRyYW5zYWN0aW9uIC8gcHJlcGFyZVRyYW5zYWN0aW9uCiAgICAgICAgIOKAlCB1c2VkIGJ5IHRoZSBob3N0IHBhZ2UgdG8gc2lnbiBhbmQgc3VibWl0IHRyYW5zZmVycyBmcm9tCiAgICAgICAgIHRoZSBjb25uZWN0ZWQgYWNjb3VudCkuIEVhY2ggaXMgcmVzb2x2ZWQgZnJvbSB0aGUgbWFpbgogICAgICAgICBlbnRyeSBmaXJzdCwgdGhlbiBmcm9tIGl0cyBzdWJtb2R1bGUgZW50cnk7IGFueSB0aGF0IHRoZQogICAgICAgICBTREsgbG9hZCBkb2VzIG5vdCBwcm92aWRlIHN0YXlzIG51bGwgYW5kIHRoZSBjYWxsZXIgc2F5cwogICAgICAgICBzbyBwbGFpbmx5IGluc3RlYWQgb2YgZmFraW5nIHRoZSBzdGVwLiAqLwogICAgICB2YXIgbGlua1Byb2ZpbGVGbiA9IGNvcmUubGlua1Byb2ZpbGUgfHwgbnVsbDsKICAgICAgdmFyIGdldFByb2ZpbGVzRm4gPSBjb3JlLmdldFByb2ZpbGVzIHx8IG51bGw7CiAgICAgIGlmICghbGlua1Byb2ZpbGVGbiB8fCAhZ2V0UHJvZmlsZXNGbikgewogICAgICAgIHRyeSB7CiAgICAgICAgICB2YXIgd2FsbGV0c0xpbmtNb2QgPSBhd2FpdCBpbXBvcnQoVFdfQkFTRSArICcvd2FsbGV0cycpOwogICAgICAgICAgbGlua1Byb2ZpbGVGbiA9IGxpbmtQcm9maWxlRm4gfHwgd2FsbGV0c0xpbmtNb2QubGlua1Byb2ZpbGUgfHwgbnVsbDsKICAgICAgICAgIGdldFByb2ZpbGVzRm4gPSBnZXRQcm9maWxlc0ZuIHx8IHdhbGxldHNMaW5rTW9kLmdldFByb2ZpbGVzIHx8IG51bGw7CiAgICAgICAgfSBjYXRjaCAoZSkgeyAvKiBsaW5raW5nIHVuYXZhaWxhYmxlIGluIHRoaXMgbG9hZCAqLyB9CiAgICAgIH0KICAgICAgLyogU21hcnQgd2FsbGV0IGNvbnN0cnVjdG9yICh0aGUgU0RLJ3Mgc21hcnRXYWxsZXQpOiB1c2VkCiAgICAgICAgIG9ubHkgd2hpbGUgdGhlIHNtYXJ0LWFjY291bnQgcHJlZmVyZW5jZSBpcyBvbiwgdG8gd3JhcAogICAgICAgICBhbiBleHRlcm5hbCB3YWxsZXQncyBjb25uZWN0ZWQgYWNjb3VudCBhcyBhIHNwb25zb3JlZAogICAgICAgICBzbWFydCBhY2NvdW50LiBSZXNvbHZlZCBmcm9tIHRoZSBtYWluIGVudHJ5IGZpcnN0LCB0aGVuCiAgICAgICAgIHRoZSB3YWxsZXRzIGVudHJpZXM7IHN0YXlzIG51bGwgd2hlbiB0aGUgbG9hZCBkb2VzIG5vdAogICAgICAgICBwcm92aWRlIGl0LCBhbmQgYW4gZXh0ZXJuYWwgY29ubmVjdGlvbiB3aXRoIHRoZQogICAgICAgICBwcmVmZXJlbmNlIG9uIHRoZW4gc2F5cyBzbyBwbGFpbmx5IGluc3RlYWQgb2Ygc2lsZW50bHkKICAgICAgICAgY29ubmVjdGluZyBhcyBhIHBsYWluIGFjY291bnQuICovCiAgICAgIHZhciBzbWFydFdhbGxldEZuID0gY29yZS5zbWFydFdhbGxldCB8fCBudWxsOwogICAgICBpZiAoIXNtYXJ0V2FsbGV0Rm4pIHsKICAgICAgICB0cnkgewogICAgICAgICAgdmFyIHdhbGxldHNTbWFydE1vZCA9IGF3YWl0IGltcG9ydChUV19CQVNFICsgJy93YWxsZXRzJyk7CiAgICAgICAgICBzbWFydFdhbGxldEZuID0gd2FsbGV0c1NtYXJ0TW9kLnNtYXJ0V2FsbGV0IHx8IG51bGw7CiAgICAgICAgfSBjYXRjaCAoZSkgeyAvKiBzbWFydCB3YWxsZXRzIHVuYXZhaWxhYmxlIGluIHRoaXMgbG9hZCAqLyB9CiAgICAgIH0KICAgICAgaWYgKCFzbWFydFdhbGxldEZuKSB7CiAgICAgICAgdHJ5IHsKICAgICAgICAgIHZhciBzbWFydE1vZCA9IGF3YWl0IGltcG9ydChUV19CQVNFICsgJy93YWxsZXRzL3NtYXJ0Jyk7CiAgICAgICAgICBzbWFydFdhbGxldEZuID0gc21hcnRNb2Quc21hcnRXYWxsZXQgfHwgbnVsbDsKICAgICAgICB9IGNhdGNoIChlKSB7IC8qIHNtYXJ0IHdhbGxldHMgdW5hdmFpbGFibGUgaW4gdGhpcyBsb2FkICovIH0KICAgICAgfQogICAgICB2YXIgcHJlcGFyZUNvbnRyYWN0Q2FsbEZuID0gY29yZS5wcmVwYXJlQ29udHJhY3RDYWxsIHx8IG51bGw7CiAgICAgIHZhciBzZW5kVHJhbnNhY3Rpb25GbiA9IGNvcmUuc2VuZFRyYW5zYWN0aW9uIHx8IG51bGw7CiAgICAgIHZhciBwcmVwYXJlVHJhbnNhY3Rpb25GbiA9IGNvcmUucHJlcGFyZVRyYW5zYWN0aW9uIHx8IG51bGw7CiAgICAgIGlmICghcHJlcGFyZUNvbnRyYWN0Q2FsbEZuIHx8ICFzZW5kVHJhbnNhY3Rpb25GbikgewogICAgICAgIHRyeSB7CiAgICAgICAgICB2YXIgdHhNb2QgPSBhd2FpdCBpbXBvcnQoVFdfQkFTRSArICcvdHJhbnNhY3Rpb25zJyk7CiAgICAgICAgICBwcmVwYXJlQ29udHJhY3RDYWxsRm4gPSBwcmVwYXJlQ29udHJhY3RDYWxsRm4gfHwgdHhNb2QucHJlcGFyZUNvbnRyYWN0Q2FsbCB8fCBudWxsOwogICAgICAgICAgc2VuZFRyYW5zYWN0aW9uRm4gPSBzZW5kVHJhbnNhY3Rpb25GbiB8fCB0eE1vZC5zZW5kVHJhbnNhY3Rpb24gfHwgbnVsbDsKICAgICAgICAgIHByZXBhcmVUcmFuc2FjdGlvbkZuID0gcHJlcGFyZVRyYW5zYWN0aW9uRm4gfHwgdHhNb2QucHJlcGFyZVRyYW5zYWN0aW9uIHx8IG51bGw7CiAgICAgICAgfSBjYXRjaCAoZSkgeyAvKiB0cmFuc2ZlcnMgdW5hdmFpbGFibGUgaW4gdGhpcyBsb2FkICovIH0KICAgICAgfQogICAgICAvKiBTdGF0ZW1lbnQgcmVhZHMgKGdldENvbnRyYWN0RXZlbnRzIGZyb20gdGhlIG1haW4KICAgICAgICAgZW50cnksIHRoZSBFUkMtMjAgdHJhbnNmZXJFdmVudCBmcm9tIHRoZQogICAgICAgICBleHRlbnNpb25zL2VyYzIwIGVudHJ5LCBhbmQgdGhlIGJsb2NrIHJlYWRzCiAgICAgICAgIGdldFJwY0NsaWVudCAvIGV0aF9nZXRCbG9ja0J5TnVtYmVyIGZyb20gdGhlIHJwYwogICAgICAgICBlbnRyeSk6IHRoZSBob3N0IHBhZ2UgdXNlcyB0aGVtIHRvIGxpc3QgdGhlIGNvbm5lY3RlZAogICAgICAgICB3YWxsZXQncyBvd24gdG9rZW4gbW92ZW1lbnRzLCB3aXRoIGRhdGVzLCB0aHJvdWdoCiAgICAgICAgIHRoaXMgc2FtZSBjbGllbnQuIFJlc29sdmVkIHdpdGggdGhlIHNhbWUKICAgICAgICAgbWFpbi1lbnRyeS1maXJzdCBwYXR0ZXJuOyBhbnkgdGhlIFNESyBsb2FkIGRvZXMgbm90CiAgICAgICAgIHByb3ZpZGUgc3RheXMgbnVsbCBhbmQgdGhlIGNhbGxlciBzYXlzIHNvIHBsYWlubHkKICAgICAgICAgaW5zdGVhZCBvZiBmYWtpbmcgYSBzdGF0ZW1lbnQuICovCiAgICAgIHZhciBnZXRDb250cmFjdEV2ZW50c0ZuID0gY29yZS5nZXRDb250cmFjdEV2ZW50cyB8fCBudWxsOwogICAgICB2YXIgdHJhbnNmZXJFdmVudEZuID0gY29yZS50cmFuc2ZlckV2ZW50IHx8IG51bGw7CiAgICAgIGlmICghdHJhbnNmZXJFdmVudEZuKSB7CiAgICAgICAgdHJ5IHsKICAgICAgICAgIHZhciBlcmMyME1vZCA9IGF3YWl0IGltcG9ydChUV19CQVNFICsgJy9leHRlbnNpb25zL2VyYzIwJyk7CiAgICAgICAgICB0cmFuc2ZlckV2ZW50Rm4gPSBlcmMyME1vZC50cmFuc2ZlckV2ZW50IHx8IG51bGw7CiAgICAgICAgfSBjYXRjaCAoZSkgeyAvKiBzdGF0ZW1lbnQgcmVhZHMgdW5hdmFpbGFibGUgaW4gdGhpcyBsb2FkICovIH0KICAgICAgfQogICAgICB2YXIgZ2V0UnBjQ2xpZW50Rm4gPSBjb3JlLmdldFJwY0NsaWVudCB8fCBudWxsOwogICAgICB2YXIgZXRoR2V0QmxvY2tCeU51bWJlckZuID0gY29yZS5ldGhfZ2V0QmxvY2tCeU51bWJlciB8fCBudWxsOwogICAgICBpZiAoIWdldFJwY0NsaWVudEZuIHx8ICFldGhHZXRCbG9ja0J5TnVtYmVyRm4pIHsKICAgICAgICB0cnkgewogICAgICAgICAgdmFyIHJwY01vZCA9IGF3YWl0IGltcG9ydChUV19CQVNFICsgJy9ycGMnKTsKICAgICAgICAgIGdldFJwY0NsaWVudEZuID0gZ2V0UnBjQ2xpZW50Rm4gfHwgcnBjTW9kLmdldFJwY0NsaWVudCB8fCBudWxsOwogICAgICAgICAgZXRoR2V0QmxvY2tCeU51bWJlckZuID0gZXRoR2V0QmxvY2tCeU51bWJlckZuIHx8IHJwY01vZC5ldGhfZ2V0QmxvY2tCeU51bWJlciB8fCBudWxsOwogICAgICAgIH0gY2F0Y2ggKGUpIHsgLyogYmxvY2sgcmVhZHMgdW5hdmFpbGFibGUgaW4gdGhpcyBsb2FkICovIH0KICAgICAgfQogICAgICBpZiAoIWNvcmUuY3JlYXRlVGhpcmR3ZWJDbGllbnQgfHwgIWluQXBwV2FsbGV0KSB7CiAgICAgICAgdGhyb3cgbmV3IEVycm9yKCdUaGlyZFdlYiBTREsgZGlkIG5vdCBsb2FkIGFzIGV4cGVjdGVkLicpOwogICAgICB9CiAgICAgIC8qIENoYWluczogZXZlcnl0aGluZyBjb25uZWN0cyB0aHJvdWdoIEV0aGVyZXVtIG1haW5uZXQKICAgICAgICAgKGNoYWluIElEIDEpIGZpcnN0LCB0aGVuIHJvbGxzIHRvIEJOQiBTbWFydCBDaGFpbgogICAgICAgICAoY2hhaW4gNTYpLiBQcmVmZXIgdGhlIFNESydzIG93biBjaGFpbiBkZWZpbml0aW9uczsKICAgICAgICAgZmFsbCBiYWNrIHRvIGRlZmluZUNoYWluIGJ5IElEIHNvIHRoZSByb2xsIHN0aWxsIHJ1bnMuICovCiAgICAgIHZhciBldGhDaGFpbiA9IG51bGwsIGJzY0NoYWluID0gbnVsbDsKICAgICAgdHJ5IHsKICAgICAgICB2YXIgY2hhaW5zTW9kID0gYXdhaXQgaW1wb3J0KFRXX0JBU0UgKyAnL2NoYWlucycpOwogICAgICAgIGV0aENoYWluID0gY2hhaW5zTW9kLmV0aGVyZXVtIHx8IG51bGw7CiAgICAgICAgYnNjQ2hhaW4gPSBjaGFpbnNNb2QuYnNjIHx8IG51bGw7CiAgICAgIH0gY2F0Y2ggKGUpIHsgLyogZGVmaW5lQ2hhaW4gZmFsbGJhY2sgYmVsb3cgKi8gfQogICAgICBpZiAoIWV0aENoYWluICYmIGNvcmUuZGVmaW5lQ2hhaW4pIGV0aENoYWluID0gY29yZS5kZWZpbmVDaGFpbih7IGlkOiBDSEFJTl9JRF9FVEhFUkVVTSB9KTsKICAgICAgaWYgKCFic2NDaGFpbiAmJiBjb3JlLmRlZmluZUNoYWluKSBic2NDaGFpbiA9IGNvcmUuZGVmaW5lQ2hhaW4oeyBpZDogQ0hBSU5fSURfQlNDIH0pOwogICAgICBpZiAoIWV0aENoYWluKSBldGhDaGFpbiA9IHsgaWQ6IENIQUlOX0lEX0VUSEVSRVVNIH07CiAgICAgIGlmICghYnNjQ2hhaW4pIGJzY0NoYWluID0geyBpZDogQ0hBSU5fSURfQlNDIH07CiAgICAgIHJldHVybiB7CiAgICAgICAgY2xpZW50OiBjb3JlLmNyZWF0ZVRoaXJkd2ViQ2xpZW50KHsgY2xpZW50SWQ6IENMSUVOVF9JRCB9KSwKICAgICAgICBpbkFwcFdhbGxldDogaW5BcHBXYWxsZXQsCiAgICAgICAgY3JlYXRlV2FsbGV0OiBjcmVhdGVXYWxsZXQgfHwgbnVsbCwKICAgICAgICBzbWFydFdhbGxldDogc21hcnRXYWxsZXRGbiwKICAgICAgICBwcmVBdXRoZW50aWNhdGU6IHByZUF1dGhlbnRpY2F0ZSwKICAgICAgICBoYXNTdG9yZWRQYXNza2V5OiBoYXNTdG9yZWRQYXNza2V5LAogICAgICAgIGdldENvbnRyYWN0OiBjb3JlLmdldENvbnRyYWN0IHx8IG51bGwsCiAgICAgICAgcmVhZENvbnRyYWN0OiBjb3JlLnJlYWRDb250cmFjdCB8fCBudWxsLAogICAgICAgIGdldFdhbGxldEJhbGFuY2U6IGNvcmUuZ2V0V2FsbGV0QmFsYW5jZSB8fCBudWxsLAogICAgICAgIGxpbmtQcm9maWxlOiBsaW5rUHJvZmlsZUZuLAogICAgICAgIGdldFByb2ZpbGVzOiBnZXRQcm9maWxlc0ZuLAogICAgICAgIHByZXBhcmVDb250cmFjdENhbGw6IHByZXBhcmVDb250cmFjdENhbGxGbiwKICAgICAgICBzZW5kVHJhbnNhY3Rpb246IHNlbmRUcmFuc2FjdGlvbkZuLAogICAgICAgIHByZXBhcmVUcmFuc2FjdGlvbjogcHJlcGFyZVRyYW5zYWN0aW9uRm4sCiAgICAgICAgZ2V0Q29udHJhY3RFdmVudHM6IGdldENvbnRyYWN0RXZlbnRzRm4sCiAgICAgICAgdHJhbnNmZXJFdmVudDogdHJhbnNmZXJFdmVudEZuLAogICAgICAgIGdldFJwY0NsaWVudDogZ2V0UnBjQ2xpZW50Rm4sCiAgICAgICAgZXRoR2V0QmxvY2tCeU51bWJlcjogZXRoR2V0QmxvY2tCeU51bWJlckZuLAogICAgICAgIGV0aENoYWluOiBldGhDaGFpbiwKICAgICAgICBic2NDaGFpbjogYnNjQ2hhaW4KICAgICAgfTsKICAgIH0pKCk7CiAgICAvKiBBIGZhaWxlZCBsb2FkIG1heSBiZSByZXRyaWVkIG9uIHRoZSBuZXh0IHRhcC4gKi8KICAgIHNka1Byb21pc2UuY2F0Y2goZnVuY3Rpb24gKCkgeyBzZGtQcm9taXNlID0gbnVsbDsgfSk7CiAgICByZXR1cm4gc2RrUHJvbWlzZTsKICB9CgogIGZ1bmN0aW9uIGJsb2NrZWRNZXNzYWdlKGVyciwgZXh0ZXJuYWwpIHsKICAgIHZhciBkZXRhaWwgPSBlcnIgJiYgZXJyLm1lc3NhZ2UgPyAnICgnICsgZXJyLm1lc3NhZ2UgKyAnKScgOiAnJzsKICAgIHZhciBob3cgPSBleHRlcm5hbAogICAgICA/ICdDb25uZWN0aW5nIGFuIGV4dGVybmFsIHdhbGxldCBvcGVucyB0aGUgd2FsbGV0IGl0c2VsZiAnICsKICAgICAgICAnb3IgYSBXYWxsZXRDb25uZWN0IHdpbmRvdywgd2hpY2ggYW4gZW1iZWRkZWQgdmlldyAnICsKICAgICAgICAnY2FuIGJsb2NrJwogICAgICA6ICdUaGlyZFdlYiBzaWduLWluIG9wZW5zIGl0cyBvd24gT0F1dGggd2luZG93LCB3aGljaCBhbiAnICsKICAgICAgICAnZW1iZWRkZWQgdmlldyBjYW4gYmxvY2snOwogICAgcmV0dXJuICdUaGlyZFdlYiBjb3VsZCBub3QgY29tcGxldGUgdGhlIGNvbm5lY3Rpb24gaGVyZScgKyBkZXRhaWwgKwogICAgICAnLiBOb3RoaW5nIHdhcyBjb25uZWN0ZWQuICcgKyBob3cgKyAnIOKAlCBvcGVuIHRoaXMgcGFnZSBhcyAnICsKICAgICAgJ2l0cyBvd24gcGFnZSBhbmQgdHJ5IGFnYWluLic7CiAgfQoKICBmdW5jdGlvbiBnZXRBZGRyZXNzKCkgewogICAgdHJ5IHsKICAgICAgaWYgKGFjY291bnQgJiYgYWNjb3VudC5hZGRyZXNzKSByZXR1cm4gYWNjb3VudC5hZGRyZXNzOwogICAgICB2YXIgYWN0aXZlID0gZXh0V2FsbGV0IHx8IHdhbGxldDsKICAgICAgaWYgKGFjdGl2ZSAmJiBhY3RpdmUuZ2V0QWNjb3VudCkgewogICAgICAgIHZhciBhY2N0ID0gYWN0aXZlLmdldEFjY291bnQoKTsKICAgICAgICBpZiAoYWNjdCAmJiBhY2N0LmFkZHJlc3MpIHJldHVybiBhY2N0LmFkZHJlc3M7CiAgICAgIH0KICAgIH0gY2F0Y2ggKGUpIHsgLyogYWRkcmVzcyBpcyBhIGxhYmVsIG9ubHk7IGNvbm5lY3Rpb24gc3RhbmRzICovIH0KICAgIHJldHVybiBudWxsOwogIH0KICBmdW5jdGlvbiBnZXRBY2NvdW50KCkgeyByZXR1cm4gYWNjb3VudDsgfQogIGZ1bmN0aW9uIGdldFdhbGxldCgpIHsgcmV0dXJuIHNtYXJ0V2FsbGV0SW5zdGFuY2UgfHwgZXh0V2FsbGV0IHx8IHdhbGxldDsgfQogIGZ1bmN0aW9uIGdldFdhbGxldE5hbWUoKSB7CiAgICBpZiAoYWN0aXZlV2FsbGV0TmFtZSkgcmV0dXJuIGFjdGl2ZVdhbGxldE5hbWU7CiAgICB0cnkgewogICAgICB2YXIgYWN0aXZlID0gZXh0V2FsbGV0IHx8IHdhbGxldDsKICAgICAgaWYgKGFjdGl2ZSAmJiBhY3RpdmUuaWQgJiYgV0FMTEVUX05BTUVTW2FjdGl2ZS5pZF0pIHsKICAgICAgICByZXR1cm4gV0FMTEVUX05BTUVTW2FjdGl2ZS5pZF07CiAgICAgIH0KICAgICAgaWYgKHdhbGxldCkgcmV0dXJuICdUaGlyZFdlYiBXYWxsZXQnOwogICAgfSBjYXRjaCAoZSkgeyAvKiBsYWJlbCBvbmx5OyBjb25uZWN0aW9uIHN0YW5kcyAqLyB9CiAgICByZXR1cm4gbnVsbDsKICB9CiAgZnVuY3Rpb24gZ2V0V2FsbGV0SWQoKSB7IHJldHVybiBhY3RpdmVXYWxsZXRJZDsgfQogIGZ1bmN0aW9uIG9uQ29ubmVjdChmbikgewogICAgaWYgKHR5cGVvZiBmbiA9PT0gJ2Z1bmN0aW9uJykgY29ubmVjdENhbGxiYWNrcy5wdXNoKGZuKTsKICB9CgogIGZ1bmN0aW9uIG9uQ29ubmVjdGVkKCkgewogICAgdmFyIGFkZHJlc3MgPSBnZXRBZGRyZXNzKCk7CiAgICB2YXIgbmFtZSA9IGdldFdhbGxldE5hbWUoKTsKICAgIGNsb3NlU2hlZXQoKTsKICAgIGNvbm5lY3RDYWxsYmFja3MuZm9yRWFjaChmdW5jdGlvbiAoZm4pIHsKICAgICAgdHJ5IHsgZm4oYWRkcmVzcywgbmFtZSk7IH0gY2F0Y2ggKGUpIHsgLyogaG9zdCBjYWxsYmFjayBvbmx5ICovIH0KICAgIH0pOwogIH0KCiAgYXN5bmMgZnVuY3Rpb24gY29ubmVjdFdpdGgoc3RyYXRlZ3ksIGV4dHJhKSB7CiAgICBzZXRCdXN5KHRydWUpOwogICAgc2V0U3RhdHVzKCdPcGVuaW5nIFRoaXJkV2Vi4oCmJyk7CiAgICB0cnkgewogICAgICB2YXIgc2RrID0gYXdhaXQgbG9hZFNkaygpOwogICAgICAvKiBTbWFydC1hY2NvdW50IHByZWZlcmVuY2U6IHdoaWxlIGl0IGlzIG9uLCB0aGUgaW4tYXBwCiAgICAgICAgIHdhbGxldCBpcyBjcmVhdGVkIHdpdGggaXRzIGRvY3VtZW50ZWQgc21hcnRBY2NvdW50CiAgICAgICAgIG9wdGlvbiAoQk5CIFNtYXJ0IENoYWluLCBnYXMgc3BvbnNvcmVkIHRocm91Z2ggdGhlCiAgICAgICAgIFRoaXJkV2ViIHByb2plY3QpLiBBIHdhbGxldCBhbHJlYWR5IGNyZWF0ZWQgdW5kZXIgdGhlCiAgICAgICAgIG90aGVyIG1vZGUgaXMgZGlzY2FyZGVkIGFuZCByZWNyZWF0ZWQsIHNvIHRoZSBtb2RlIHRoZQogICAgICAgICBtZW1iZXIgY29ubmVjdHMgd2l0aCBpcyBhbHdheXMgdGhlIG1vZGUgdGhlIHN3aXRjaAogICAgICAgICBzaG93cy4gV2hpbGUgaXQgaXMgb2ZmIHRoaXMgaXMgdGhlIHBsYWluIGNyZWF0aW9uIHRoZQogICAgICAgICBob29rIGhhcyBhbHdheXMgcnVuLiAqLwogICAgICB2YXIgd2FudFNtYXJ0ID0gc21hcnRBY2NvdW50RW5hYmxlZCgpOwogICAgICBpZiAod2FsbGV0ICYmIGluQXBwU21hcnRNb2RlICE9PSB3YW50U21hcnQpIHdhbGxldCA9IG51bGw7CiAgICAgIGlmICghd2FsbGV0KSB7CiAgICAgICAgd2FsbGV0ID0gd2FudFNtYXJ0CiAgICAgICAgICA/IHNkay5pbkFwcFdhbGxldCh7CiAgICAgICAgICAgICAgc21hcnRBY2NvdW50OiB7IGNoYWluOiBzZGsuYnNjQ2hhaW4sIHNwb25zb3JHYXM6IHRydWUgfQogICAgICAgICAgICB9KQogICAgICAgICAgOiBzZGsuaW5BcHBXYWxsZXQoKTsKICAgICAgICBpbkFwcFNtYXJ0TW9kZSA9IHdhbnRTbWFydDsKICAgICAgfQogICAgICB2YXIgb3B0cyA9IHsgY2xpZW50OiBzZGsuY2xpZW50LCBzdHJhdGVneTogc3RyYXRlZ3kgfTsKICAgICAgaWYgKGV4dHJhKSB7CiAgICAgICAgT2JqZWN0LmtleXMoZXh0cmEpLmZvckVhY2goZnVuY3Rpb24gKGspIHsgb3B0c1trXSA9IGV4dHJhW2tdOyB9KTsKICAgICAgfQogICAgICBpZiAoc3RyYXRlZ3kgPT09ICdwYXNza2V5JykgewogICAgICAgIHZhciBoYXMgPSBmYWxzZTsKICAgICAgICBpZiAoc2RrLmhhc1N0b3JlZFBhc3NrZXkpIHsKICAgICAgICAgIGhhcyA9IGF3YWl0IHNkay5oYXNTdG9yZWRQYXNza2V5KHNkay5jbGllbnQpOwogICAgICAgIH0KICAgICAgICBvcHRzLnR5cGUgPSBoYXMgPyAnc2lnbi1pbicgOiAnc2lnbi11cCc7CiAgICAgIH0KICAgICAgYWNjb3VudCA9IGF3YWl0IHdhbGxldC5jb25uZWN0KG9wdHMpOwogICAgICBhY3RpdmVXYWxsZXRJZCA9ICdpbkFwcFdhbGxldCc7CiAgICAgIGFjdGl2ZVdhbGxldE5hbWUgPSAnVGhpcmRXZWIgV2FsbGV0JzsKICAgICAgb25Db25uZWN0ZWQoKTsKICAgIH0gY2F0Y2ggKGVycikgewogICAgICBzZXRTdGF0dXMoYmxvY2tlZE1lc3NhZ2UoZXJyKSwgdHJ1ZSk7CiAgICB9IGZpbmFsbHkgewogICAgICBzZXRCdXN5KGZhbHNlKTsKICAgIH0KICB9CgogIC8qIEV4dGVybmFsIHdhbGxldHMgKE1ldGFNYXNrLCBDb2luYmFzZSBXYWxsZXQsIFRydXN0CiAgICAgV2FsbGV0KTogY3JlYXRlV2FsbGV0IHdpdGggdGhlIHdhbGxldCdzIGRvY3VtZW50ZWQKICAgICBUaGlyZFdlYiB2NSBJRCwgdGhlbiBjb25uZWN0IHdpdGggdGhlIGNsaWVudCBvbmx5IOKAlAogICAgIG5vIHN0cmF0ZWd5LiBBIGNvbXBsZXRlZCBjb25uZWN0aW9uIGxhbmRzIGV4YWN0bHkKICAgICBsaWtlIHRoZSBpbi1hcHAgZmxvdywgdGhyb3VnaCBvbkNvbm5lY3RlZCBhYm92ZS4gKi8KICBhc3luYyBmdW5jdGlvbiBjb25uZWN0RXh0ZXJuYWwod2FsbGV0SWQsIHdhbGxldE5hbWUpIHsKICAgIHNldEJ1c3kodHJ1ZSk7CiAgICBzZXRTdGF0dXMoJ09wZW5pbmcgJyArIHdhbGxldE5hbWUgKyAn4oCmJyk7CiAgICB0cnkgewogICAgICB2YXIgc2RrID0gYXdhaXQgbG9hZFNkaygpOwogICAgICBpZiAoIXNkay5jcmVhdGVXYWxsZXQpIHsKICAgICAgICB0aHJvdyBuZXcgRXJyb3IoJ0V4dGVybmFsIHdhbGxldCBzdXBwb3J0IGlzIHVuYXZhaWxhYmxlIGluIHRoaXMgU0RLIGxvYWQuJyk7CiAgICAgIH0KICAgICAgZXh0V2FsbGV0ID0gc2RrLmNyZWF0ZVdhbGxldCh3YWxsZXRJZCk7CiAgICAgIHZhciBwZXJzb25hbEFjY291bnQgPSBhd2FpdCBleHRXYWxsZXQuY29ubmVjdCh7IGNsaWVudDogc2RrLmNsaWVudCB9KTsKICAgICAgYWNjb3VudCA9IHBlcnNvbmFsQWNjb3VudDsKICAgICAgLyogU21hcnQtYWNjb3VudCBwcmVmZXJlbmNlOiB3aGlsZSBpdCBpcyBvbiwgdGhlIGV4dGVybmFsCiAgICAgICAgIHdhbGxldCdzIGNvbm5lY3RlZCBhY2NvdW50IGJlY29tZXMgdGhlIHNpZ25lciBvZiBhCiAgICAgICAgIHNwb25zb3JlZCBzbWFydCBhY2NvdW50IChCTkIgU21hcnQgQ2hhaW4pIHRocm91Z2ggdGhlCiAgICAgICAgIFNESydzIHNtYXJ0V2FsbGV0LCBhbmQgdGhhdCBzbWFydCBhY2NvdW50IGlzIHRoZSBoZWxkCiAgICAgICAgIGFjY291bnQgZnJvbSB0aGVuIG9uLiBJZiB0aGUgc21hcnQgYWNjb3VudCBjYW5ub3QgYmUKICAgICAgICAgY3JlYXRlZCwgdGhlIGNvbm5lY3Rpb24gZmFpbHMgcGxhaW5seSBiZWxvdyByYXRoZXIKICAgICAgICAgdGhhbiBzaWxlbnRseSBob2xkaW5nIHRoZSBwbGFpbiBhY2NvdW50LiBXaGlsZSB0aGUKICAgICAgICAgcHJlZmVyZW5jZSBpcyBvZmYsIHRoZSBleHRlcm5hbCBhY2NvdW50IGlzIGhlbGQKICAgICAgICAgZXhhY3RseSBhcyBiZWZvcmUuICovCiAgICAgIGlmIChzbWFydEFjY291bnRFbmFibGVkKCkpIHsKICAgICAgICBpZiAoIXNkay5zbWFydFdhbGxldCkgewogICAgICAgICAgdGhyb3cgbmV3IEVycm9yKCdTbWFydCBhY2NvdW50cyBhcmUgdW5hdmFpbGFibGUgaW4gdGhpcyBTREsgbG9hZC4nKTsKICAgICAgICB9CiAgICAgICAgdmFyIHNtYXJ0ID0gc2RrLnNtYXJ0V2FsbGV0KHsKICAgICAgICAgIGNoYWluOiBzZGsuYnNjQ2hhaW4sIHNwb25zb3JHYXM6IHRydWUKICAgICAgICB9KTsKICAgICAgICBhY2NvdW50ID0gYXdhaXQgc21hcnQuY29ubmVjdCh7CiAgICAgICAgICBjbGllbnQ6IHNkay5jbGllbnQsIHBlcnNvbmFsQWNjb3VudDogcGVyc29uYWxBY2NvdW50CiAgICAgICAgfSk7CiAgICAgICAgc21hcnRXYWxsZXRJbnN0YW5jZSA9IHNtYXJ0OwogICAgICB9CiAgICAgIGFjdGl2ZVdhbGxldElkID0gd2FsbGV0SWQ7CiAgICAgIGFjdGl2ZVdhbGxldE5hbWUgPSB3YWxsZXROYW1lIHx8IFdBTExFVF9OQU1FU1t3YWxsZXRJZF0gfHwgbnVsbDsKICAgICAgb25Db25uZWN0ZWQoKTsKICAgIH0gY2F0Y2ggKGVycikgewogICAgICBpZiAoc21hcnRXYWxsZXRJbnN0YW5jZSkgewogICAgICAgIHRyeSB7IHNtYXJ0V2FsbGV0SW5zdGFuY2UuZGlzY29ubmVjdCgpOyB9IGNhdGNoIChlKSB7fQogICAgICAgIHNtYXJ0V2FsbGV0SW5zdGFuY2UgPSBudWxsOwogICAgICB9CiAgICAgIGlmIChleHRXYWxsZXQpIHsKICAgICAgICB0cnkgewogICAgICAgICAgdmFyIGRyb3BwZWQgPSBleHRXYWxsZXQuZGlzY29ubmVjdCgpOwogICAgICAgICAgaWYgKGRyb3BwZWQgJiYgZHJvcHBlZC5jYXRjaCkgZHJvcHBlZC5jYXRjaChmdW5jdGlvbiAoKSB7fSk7CiAgICAgICAgfSBjYXRjaCAoZSkge30KICAgICAgfQogICAgICBleHRXYWxsZXQgPSBudWxsOwogICAgICBhY2NvdW50ID0gbnVsbDsKICAgICAgc2V0U3RhdHVzKGJsb2NrZWRNZXNzYWdlKGVyciwgdHJ1ZSksIHRydWUpOwogICAgfSBmaW5hbGx5IHsKICAgICAgc2V0QnVzeShmYWxzZSk7CiAgICB9CiAgfQoKICAvKiBXYWxsZXQgQ29ubmVjdCAoZ2VuZXJpYyk6IHRoZSBTREsncyBnZW5lcmljIFdhbGxldENvbm5lY3QKICAgICB3YWxsZXQsIFRoaXJkV2ViIHY1IHdhbGxldCBJRCAid2FsbGV0Q29ubmVjdCIuIGNyZWF0ZVdhbGxldAogICAgIHdpdGggdGhhdCBJRCwgdGhlbiBjb25uZWN0IHdpdGggdGhlIGNsaWVudCBhbmQgdGhlCiAgICAgZG9jdW1lbnRlZCB3YWxsZXRDb25uZWN0IG9wdGlvbnMgKFdDQ29ubmVjdE9wdGlvbnMgaW4gdGhlCiAgICAgU0RLJ3Mgd2FsbGV0LWNvbm5lY3QgdHlwZXMpIGFza2luZyBmb3IgdGhlIG9mZmljaWFsCiAgICAgV2FsbGV0Q29ubmVjdCBRUiBtb2RhbCDigJQgdGhlIG1vZGFsIHdoZXJlIHRoZSBtZW1iZXIgcGlja3MKICAgICBvciBzY2FucyB3aXRoIHRoZWlyIFdhbGxldENvbm5lY3Qgd2FsbGV0LiBUaGF0IG1vZGFsCiAgICAgcmVvcGVucyB3aGljaGV2ZXIgd2FsbGV0IHdhcyBjb25uZWN0ZWQgbGFzdCwgc28gdGhlCiAgICAgTHV4ZVZhdWx0IHNoZWV0IGRvZXMgbm90IHVzZSB0aGlzIGZsb3c6IGl0cyBXYWxsZXRDb25uZWN0CiAgICAgcm91dGUgaXMgUm9iaW5ob29kIFdhbGxldCwgY29ubmVjdGVkIHRocm91Z2gKICAgICBjb25uZWN0RXh0ZXJuYWwgd2l0aCB0aGUgImNvbS5yb2Jpbmhvb2Qud2FsbGV0IiBJRCwgd2hpY2gKICAgICBkZWVwLWxpbmtzIHRvIHRoZSBSb2Jpbmhvb2QgYXBwIGl0c2VsZi4gVGhpcyBnZW5lcmljIGZsb3cKICAgICBpcyByZXRhaW5lZCBmb3IgaG9zdHMgdGhhdCB3YW50IHRoZSBtb2RhbC4KICAgICBObyBzZXBhcmF0ZSBXYWxsZXRDb25uZWN0IHByb2plY3QgSUQgaXMgcGFzc2VkOiB0aGUgU0RLJ3MKICAgICBXYWxsZXRDb25uZWN0Q29uZmlnIGRvY3VtZW50cyB0aGF0IHdoZW4gbm8gcHJvamVjdElkIGlzCiAgICAgZ2l2ZW4sIGEgZGVmYXVsdCBwcm9qZWN0SWQgY3JlYXRlZCBieSB0aGlyZHdlYiBpcyB1c2VkLCBzbwogICAgIHRoZSBmbG93IHJ1bnMgb24gdGhlIGV4aXN0aW5nIGNsaWVudCBjb25maWd1cmF0aW9uIGFsb25lLgogICAgIEEgY29tcGxldGVkIGNvbm5lY3Rpb24gbGFuZHMgZXhhY3RseSBsaWtlIHRoZSBleHRlcm5hbAogICAgIHdhbGxldHMgYWJvdmUsIHRocm91Z2ggb25Db25uZWN0ZWQuICovCiAgYXN5bmMgZnVuY3Rpb24gY29ubmVjdFdhbGxldENvbm5lY3Qod2FsbGV0TmFtZSkgewogICAgc2V0QnVzeSh0cnVlKTsKICAgIHNldFN0YXR1cygnT3BlbmluZyAnICsgd2FsbGV0TmFtZSArICfigKYnKTsKICAgIHRyeSB7CiAgICAgIHZhciBzZGsgPSBhd2FpdCBsb2FkU2RrKCk7CiAgICAgIGlmICghc2RrLmNyZWF0ZVdhbGxldCkgewogICAgICAgIHRocm93IG5ldyBFcnJvcignV2FsbGV0Q29ubmVjdCBzdXBwb3J0IGlzIHVuYXZhaWxhYmxlIGluIHRoaXMgU0RLIGxvYWQuJyk7CiAgICAgIH0KICAgICAgZXh0V2FsbGV0ID0gc2RrLmNyZWF0ZVdhbGxldCgnd2FsbGV0Q29ubmVjdCcpOwogICAgICBhY2NvdW50ID0gYXdhaXQgZXh0V2FsbGV0LmNvbm5lY3QoewogICAgICAgIGNsaWVudDogc2RrLmNsaWVudCwKICAgICAgICB3YWxsZXRDb25uZWN0OiB7IHNob3dRck1vZGFsOiB0cnVlIH0KICAgICAgfSk7CiAgICAgIGFjdGl2ZVdhbGxldElkID0gJ3dhbGxldENvbm5lY3QnOwogICAgICBhY3RpdmVXYWxsZXROYW1lID0gd2FsbGV0TmFtZSB8fCBXQUxMRVRfTkFNRVNbJ3dhbGxldENvbm5lY3QnXTsKICAgICAgb25Db25uZWN0ZWQoKTsKICAgIH0gY2F0Y2ggKGVycikgewogICAgICBleHRXYWxsZXQgPSBudWxsOwogICAgICBzZXRTdGF0dXMoYmxvY2tlZE1lc3NhZ2UoZXJyLCB0cnVlKSwgdHJ1ZSk7CiAgICB9IGZpbmFsbHkgewogICAgICBzZXRCdXN5KGZhbHNlKTsKICAgIH0KICB9CgogIC8qIExpbmsgYSBuZXcgc2lnbi1pbiBtZXRob2QgdG8gdGhlIGNvbm5lY3RlZCBpbi1hcHAgd2FsbGV0CiAgICAgKFRoaXJkV2ViJ3MgZG9jdW1lbnRlZCBsaW5rUHJvZmlsZSk6IG9uY2UgbGlua2VkLCB0aGF0CiAgICAgbWV0aG9kIHNpZ25zIGludG8gdGhlIHNhbWUgd2FsbGV0IOKAlCB0aGlzIGlzIHRoZSByZWNvdmVyeSAvCiAgICAgYmFja3VwIG1lY2hhbmlzbSBpbi1hcHAgd2FsbGV0cyBzdXBwb3J0LCBhbmQgdGhlIG9ubHkgb25lCiAgICAgdGhpcyBob29rIG9mZmVycy4gSXQgYXBwbGllcyB0byB0aGUgaW4tYXBwIHdhbGxldCBvbmx5OyBhbgogICAgIGV4dGVybmFsIHdhbGxldCBpcyBiYWNrZWQgdXAgYnkgaXRzIG93biBhcHAuIFRoZSBTREsncwogICAgIGxpbmtQcm9maWxlIGlzIGNhbGxlZCBpbiBpdHMgZG9jdW1lbnRlZCAod2FsbGV0LCBhcmdzKQogICAgIGZvcm0sIG9yIHRoZSBhcmdzLW9ubHkgZm9ybSB3aGVuIHRoZSBsb2FkZWQgYnVpbGQgZGVjbGFyZXMKICAgICBhIHNpbmdsZSBwYXJhbWV0ZXIuIEVycm9ycyBwcm9wYWdhdGUgdG8gdGhlIGNhbGxlciwgd2hpY2gKICAgICByZXBvcnRzIHRoZW0gcGxhaW5seSDigJQgbm90aGluZyBpcyBwcmVzZW50ZWQgYXMgbGlua2VkIHRoYXQKICAgICB3YXMgbm90LiBObyBwcml2YXRlIGtleSBvciBzZWVkIHBocmFzZSBpcyBldmVyIHJlcXVlc3RlZCwKICAgICBkaXNwbGF5ZWQsIG9yIHN0b3JlZCBoZXJlLiAqLwogIGFzeW5jIGZ1bmN0aW9uIGxpbmtQcm9maWxlKHN0cmF0ZWd5LCBleHRyYSkgewogICAgdmFyIHNkayA9IGF3YWl0IGxvYWRTZGsoKTsKICAgIGlmICghc2RrLmxpbmtQcm9maWxlKSB7CiAgICAgIHRocm93IG5ldyBFcnJvcignUHJvZmlsZSBsaW5raW5nIGlzIG5vdCBhdmFpbGFibGUgaW4gdGhpcyBTREsgbG9hZC4nKTsKICAgIH0KICAgIGlmICghd2FsbGV0IHx8IGV4dFdhbGxldCkgewogICAgICB0aHJvdyBuZXcgRXJyb3IoCiAgICAgICAgJ0xpbmtpbmcgYSBzaWduLWluIG1ldGhvZCBhcHBsaWVzIHRvIHRoZSBUaGlyZFdlYiAnICsKICAgICAgICAnaW4tYXBwIHdhbGxldCBcdTIwMTQgY29ubmVjdCB3aXRoIHRoZSBUaGlyZFdlYiBXYWxsZXQgZmlyc3QuJyk7CiAgICB9CiAgICB2YXIgYXJncyA9IHsgY2xpZW50OiBzZGsuY2xpZW50LCBzdHJhdGVneTogc3RyYXRlZ3kgfTsKICAgIGlmIChleHRyYSkgewogICAgICBPYmplY3Qua2V5cyhleHRyYSkuZm9yRWFjaChmdW5jdGlvbiAoaykgeyBhcmdzW2tdID0gZXh0cmFba107IH0pOwogICAgfQogICAgaWYgKHNkay5saW5rUHJvZmlsZS5sZW5ndGggPj0gMikgewogICAgICByZXR1cm4gc2RrLmxpbmtQcm9maWxlKHdhbGxldCwgYXJncyk7CiAgICB9CiAgICBhcmdzLndhbGxldCA9IHdhbGxldDsKICAgIHJldHVybiBzZGsubGlua1Byb2ZpbGUoYXJncyk7CiAgfQoKICAvKiBUaGUgcHJvZmlsZXMgY3VycmVudGx5IGxpbmtlZCB0byB0aGUgY29ubmVjdGVkIGluLWFwcAogICAgIHdhbGxldCwgb3IgbnVsbCB3aGVuIHRoaXMgU0RLIGxvYWQgZG9lcyBub3QgcHJvdmlkZSB0aGVtLiAqLwogIGFzeW5jIGZ1bmN0aW9uIGdldFByb2ZpbGVzKCkgewogICAgdmFyIHNkayA9IGF3YWl0IGxvYWRTZGsoKTsKICAgIGlmICghc2RrLmdldFByb2ZpbGVzIHx8ICF3YWxsZXQgfHwgZXh0V2FsbGV0KSByZXR1cm4gbnVsbDsKICAgIHRyeSB7CiAgICAgIGlmIChzZGsuZ2V0UHJvZmlsZXMubGVuZ3RoID49IDIpIHsKICAgICAgICByZXR1cm4gYXdhaXQgc2RrLmdldFByb2ZpbGVzKHNkay5jbGllbnQsIHdhbGxldCk7CiAgICAgIH0KICAgICAgcmV0dXJuIGF3YWl0IHNkay5nZXRQcm9maWxlcyh3YWxsZXQpOwogICAgfSBjYXRjaCAoZSkgeyByZXR1cm4gbnVsbDsgfQogIH0KCiAgYXN5bmMgZnVuY3Rpb24gc2VuZEVtYWlsQ29kZSgpIHsKICAgIHZhciBlbWFpbCA9IGVtYWlsSW5wdXQudmFsdWUudHJpbSgpOwogICAgaWYgKCFlbWFpbCkgeyBzZXRTdGF0dXMoJ0VudGVyIHlvdXIgZW1haWwgZmlyc3QuJywgdHJ1ZSk7IHJldHVybjsgfQogICAgc2V0QnVzeSh0cnVlKTsKICAgIHNldFN0YXR1cygnU2VuZGluZyB5b3VyIHNpZ24taW4gY29kZeKApicpOwogICAgdHJ5IHsKICAgICAgdmFyIHNkayA9IGF3YWl0IGxvYWRTZGsoKTsKICAgICAgaWYgKCFzZGsucHJlQXV0aGVudGljYXRlKSB7CiAgICAgICAgdGhyb3cgbmV3IEVycm9yKCdFbWFpbCBzaWduLWluIGlzIHVuYXZhaWxhYmxlIGluIHRoaXMgU0RLIGxvYWQuJyk7CiAgICAgIH0KICAgICAgYXdhaXQgc2RrLnByZUF1dGhlbnRpY2F0ZSh7CiAgICAgICAgY2xpZW50OiBzZGsuY2xpZW50LCBzdHJhdGVneTogJ2VtYWlsJywgZW1haWw6IGVtYWlsCiAgICAgIH0pOwogICAgICBjb2RlRmllbGQuaGlkZGVuID0gZmFsc2U7CiAgICAgIGNvZGVBY3Rpb25zLmhpZGRlbiA9IGZhbHNlOwogICAgICBzZXRTdGF0dXMoJ0NvZGUgc2VudCDigJQgY2hlY2sgeW91ciBlbWFpbCwgZW50ZXIgdGhlIGNvZGUsIHRoZW4gdmVyaWZ5LicpOwogICAgICBjb2RlSW5wdXQuZm9jdXMoeyBwcmV2ZW50U2Nyb2xsOiB0cnVlIH0pOwogICAgfSBjYXRjaCAoZXJyKSB7CiAgICAgIHNldFN0YXR1cyhibG9ja2VkTWVzc2FnZShlcnIpLCB0cnVlKTsKICAgIH0gZmluYWxseSB7CiAgICAgIHNldEJ1c3koZmFsc2UpOwogICAgfQogIH0KCiAgZnVuY3Rpb24gb3BlblNoZWV0KGNvbnRleHQpIHsKICAgIGNvbnRleHRMYWJlbCA9IGNvbnRleHQgfHwgJyc7CiAgICB2YXIgY3R4RWwgPSBkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgndHctY29udGV4dCcpOwogICAgaWYgKGN0eEVsKSB7CiAgICAgIGN0eEVsLnRleHRDb250ZW50ID0gY29udGV4dExhYmVsCiAgICAgICAgPyAnQ29ubmVjdCB5b3VyIHdhbGxldCB3aXRoIFRoaXJkV2ViIHRvIGNvbnRpbnVlOiAnICsKICAgICAgICAgIGNvbnRleHRMYWJlbCArICcuIFNvY2lhbCBzaWduLWluIG9wZW5zIGluIFRoaXJkV2ViXHUyMDE5cyAnICsKICAgICAgICAgICdzZWN1cmUgT0F1dGggd2luZG93LicKICAgICAgICA6ICdDb25uZWN0IHlvdXIgd2FsbGV0IHdpdGggVGhpcmRXZWIgdG8gY29udGludWUuIFNvY2lhbCAnICsKICAgICAgICAgICdzaWduLWluIG9wZW5zIGluIFRoaXJkV2ViXHUyMDE5cyBzZWN1cmUgT0F1dGggd2luZG93Lic7CiAgICB9CiAgICBzZXRTdGF0dXMoJycpOwogICAgYmFja2Ryb3AuY2xhc3NMaXN0LmFkZCgnaXMtb3BlbicpOwogICAgc2hlZXQuY2xhc3NMaXN0LmFkZCgnaXMtb3BlbicpOwogICAgc2hlZXQuc2V0QXR0cmlidXRlKCdhcmlhLWhpZGRlbicsICdmYWxzZScpOwogIH0KICBmdW5jdGlvbiBjbG9zZVNoZWV0KCkgewogICAgaWYgKCFzaGVldCB8fCAhc2hlZXQuY2xhc3NMaXN0LmNvbnRhaW5zKCdpcy1vcGVuJykpIHJldHVybjsKICAgIGJhY2tkcm9wLmNsYXNzTGlzdC5yZW1vdmUoJ2lzLW9wZW4nKTsKICAgIHNoZWV0LmNsYXNzTGlzdC5yZW1vdmUoJ2lzLW9wZW4nKTsKICAgIHNoZWV0LnNldEF0dHJpYnV0ZSgnYXJpYS1oaWRkZW4nLCAndHJ1ZScpOwogIH0KCiAgZnVuY3Rpb24gZGlzY29ubmVjdCgpIHsKICAgIFtzbWFydFdhbGxldEluc3RhbmNlLCB3YWxsZXQsIGV4dFdhbGxldF0uZm9yRWFjaChmdW5jdGlvbiAodykgewogICAgICB0cnkgewogICAgICAgIGlmICh3ICYmIHcuZGlzY29ubmVjdCkgewogICAgICAgICAgdmFyIHIgPSB3LmRpc2Nvbm5lY3QoKTsKICAgICAgICAgIGlmIChyICYmIHIuY2F0Y2gpIHIuY2F0Y2goZnVuY3Rpb24gKCkge30pOwogICAgICAgIH0KICAgICAgfSBjYXRjaCAoZSkgeyAvKiBhbHJlYWR5IGRpc2Nvbm5lY3RlZCAqLyB9CiAgICB9KTsKICAgIHdhbGxldCA9IG51bGw7CiAgICBleHRXYWxsZXQgPSBudWxsOwogICAgc21hcnRXYWxsZXRJbnN0YW5jZSA9IG51bGw7CiAgICBhY2NvdW50ID0gbnVsbDsKICAgIGFjdGl2ZVdhbGxldE5hbWUgPSBudWxsOwogICAgYWN0aXZlV2FsbGV0SWQgPSBudWxsOwogIH0KCiAgLyogLS0tLSBET00gd2lyaW5nOiB0aGUgY29ubmVjdCBzaGVldCBhbmQgZXZlcnkgW2RhdGEtdHctY29ubmVjdF0KICAgICBjb250cm9sIGluIHRoZSBob3N0IHBhZ2UuIC0tLS0gKi8KICBiYWNrZHJvcCA9IGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCd0dy1iYWNrZHJvcCcpOwogIHNoZWV0ID0gZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoJ3R3LXNoZWV0Jyk7CiAgc3RhdHVzRWwgPSBkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgndHctc3RhdHVzJyk7CiAgZW1haWxJbnB1dCA9IGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCd0dy1lbWFpbCcpOwogIGNvZGVGaWVsZCA9IGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCd0dy1jb2RlLWZpZWxkJyk7CiAgY29kZUFjdGlvbnMgPSBkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgndHctY29kZS1hY3Rpb25zJyk7CiAgY29kZUlucHV0ID0gZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoJ3R3LWNvZGUnKTsKCiAgaWYgKHNoZWV0KSB7CiAgICBBcnJheS5wcm90b3R5cGUuZm9yRWFjaC5jYWxsKAogICAgICBkb2N1bWVudC5xdWVyeVNlbGVjdG9yQWxsKCdbZGF0YS10dy1jb25uZWN0XScpLAogICAgICBmdW5jdGlvbiAoYnRuKSB7CiAgICAgICAgYnRuLmFkZEV2ZW50TGlzdGVuZXIoJ2NsaWNrJywgZnVuY3Rpb24gKCkgewogICAgICAgICAgLyogVGhlIGNvbm5lY3Rpb24gaXMgbWFkZSBvbmNlIGFuZCBoZWxkOiB3aGlsZSBhIHdhbGxldAogICAgICAgICAgICAgaXMgY29ubmVjdGVkLCBhbiBhY3Rpb24gY29udHJvbCBydW5zIGZyb20gdGhhdAogICAgICAgICAgICAgY29ubmVjdGlvbiBhbmQgdGhlIHNoZWV0IGRvZXMgbm90IG9wZW4gYWdhaW4uICovCiAgICAgICAgICBpZiAoZ2V0QWRkcmVzcygpKSByZXR1cm47CiAgICAgICAgICBvcGVuU2hlZXQoYnRuLmdldEF0dHJpYnV0ZSgnZGF0YS10dy1jb250ZXh0JykgfHwgJycpOwogICAgICAgIH0pOwogICAgICB9CiAgICApOwogICAgQXJyYXkucHJvdG90eXBlLmZvckVhY2guY2FsbCgKICAgICAgc2hlZXQucXVlcnlTZWxlY3RvckFsbCgnW2RhdGEtdHctc3RyYXRlZ3ldJyksCiAgICAgIGZ1bmN0aW9uIChidG4pIHsKICAgICAgICBidG4uYWRkRXZlbnRMaXN0ZW5lcignY2xpY2snLCBmdW5jdGlvbiAoKSB7CiAgICAgICAgICBjb25uZWN0V2l0aChidG4uZ2V0QXR0cmlidXRlKCdkYXRhLXR3LXN0cmF0ZWd5JykpOwogICAgICAgIH0pOwogICAgICB9CiAgICApOwogICAgQXJyYXkucHJvdG90eXBlLmZvckVhY2guY2FsbCgKICAgICAgc2hlZXQucXVlcnlTZWxlY3RvckFsbCgnW2RhdGEtdHctd2FsbGV0XScpLAogICAgICBmdW5jdGlvbiAoYnRuKSB7CiAgICAgICAgYnRuLmFkZEV2ZW50TGlzdGVuZXIoJ2NsaWNrJywgZnVuY3Rpb24gKCkgewogICAgICAgICAgY29ubmVjdEV4dGVybmFsKAogICAgICAgICAgICBidG4uZ2V0QXR0cmlidXRlKCdkYXRhLXR3LXdhbGxldCcpLAogICAgICAgICAgICBidG4uZ2V0QXR0cmlidXRlKCdkYXRhLXR3LXdhbGxldC1uYW1lJykgfHwgJ3lvdXIgd2FsbGV0JwogICAgICAgICAgKTsKICAgICAgICB9KTsKICAgICAgfQogICAgKTsKICAgIEFycmF5LnByb3RvdHlwZS5mb3JFYWNoLmNhbGwoCiAgICAgIHNoZWV0LnF1ZXJ5U2VsZWN0b3JBbGwoJ1tkYXRhLXR3LXdhbGxldGNvbm5lY3RdJyksCiAgICAgIGZ1bmN0aW9uIChidG4pIHsKICAgICAgICBidG4uYWRkRXZlbnRMaXN0ZW5lcignY2xpY2snLCBmdW5jdGlvbiAoKSB7CiAgICAgICAgICBjb25uZWN0V2FsbGV0Q29ubmVjdCgKICAgICAgICAgICAgYnRuLmdldEF0dHJpYnV0ZSgnZGF0YS10dy13YWxsZXQtbmFtZScpIHx8ICdXYWxsZXQgQ29ubmVjdCcKICAgICAgICAgICk7CiAgICAgICAgfSk7CiAgICAgIH0KICAgICk7CiAgICBkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgndHctZW1haWwtZm9ybScpCiAgICAgIC5hZGRFdmVudExpc3RlbmVyKCdzdWJtaXQnLCBmdW5jdGlvbiAoZSkgewogICAgICAgIGUucHJldmVudERlZmF1bHQoKTsKICAgICAgICBzZW5kRW1haWxDb2RlKCk7CiAgICAgIH0pOwogICAgZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoJ3R3LWVtYWlsLXZlcmlmeScpCiAgICAgIC5hZGRFdmVudExpc3RlbmVyKCdjbGljaycsIGZ1bmN0aW9uICgpIHsKICAgICAgICB2YXIgZW1haWwgPSBlbWFpbElucHV0LnZhbHVlLnRyaW0oKTsKICAgICAgICB2YXIgY29kZSA9IGNvZGVJbnB1dC52YWx1ZS50cmltKCk7CiAgICAgICAgaWYgKCFlbWFpbCB8fCAhY29kZSkgewogICAgICAgICAgc2V0U3RhdHVzKCdFbnRlciB5b3VyIGVtYWlsIGFuZCB0aGUgY29kZSBzZW50IHRvIGl0LicsIHRydWUpOwogICAgICAgICAgcmV0dXJuOwogICAgICAgIH0KICAgICAgICBjb25uZWN0V2l0aCgnZW1haWwnLCB7IGVtYWlsOiBlbWFpbCwgdmVyaWZpY2F0aW9uQ29kZTogY29kZSB9KTsKICAgICAgfSk7CiAgICBkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgndHctY2xvc2UnKQogICAgICAuYWRkRXZlbnRMaXN0ZW5lcignY2xpY2snLCBjbG9zZVNoZWV0KTsKICAgIGJhY2tkcm9wLmFkZEV2ZW50TGlzdGVuZXIoJ2NsaWNrJywgY2xvc2VTaGVldCk7CiAgICBkb2N1bWVudC5hZGRFdmVudExpc3RlbmVyKCdrZXlkb3duJywgZnVuY3Rpb24gKGUpIHsKICAgICAgaWYgKGUua2V5ID09PSAnRXNjYXBlJykgY2xvc2VTaGVldCgpOwogICAgfSk7CiAgfQoKICByZXR1cm4gewogICAgQ0xJRU5UX0lEOiBDTElFTlRfSUQsCiAgICBUV19WRVJTSU9OOiBUV19WRVJTSU9OLAogICAgQ0hBSU5fSURfRVRIRVJFVU06IENIQUlOX0lEX0VUSEVSRVVNLAogICAgQ0hBSU5fSURfQlNDOiBDSEFJTl9JRF9CU0MsCiAgICBvcGVuOiBvcGVuU2hlZXQsCiAgICBjbG9zZTogY2xvc2VTaGVldCwKICAgIGRpc2Nvbm5lY3Q6IGRpc2Nvbm5lY3QsCiAgICBjb25uZWN0V2l0aDogY29ubmVjdFdpdGgsCiAgICBjb25uZWN0RXh0ZXJuYWw6IGNvbm5lY3RFeHRlcm5hbCwKICAgIGNvbm5lY3RXYWxsZXRDb25uZWN0OiBjb25uZWN0V2FsbGV0Q29ubmVjdCwKICAgIGxpbmtQcm9maWxlOiBsaW5rUHJvZmlsZSwKICAgIGdldFByb2ZpbGVzOiBnZXRQcm9maWxlcywKICAgIHNlbmRFbWFpbENvZGU6IHNlbmRFbWFpbENvZGUsCiAgICBsb2FkU2RrOiBsb2FkU2RrLAogICAgZ2V0QWRkcmVzczogZ2V0QWRkcmVzcywKICAgIGdldEFjY291bnQ6IGdldEFjY291bnQsCiAgICBnZXRXYWxsZXQ6IGdldFdhbGxldCwKICAgIGdldFdhbGxldE5hbWU6IGdldFdhbGxldE5hbWUsCiAgICBnZXRXYWxsZXRJZDogZ2V0V2FsbGV0SWQsCiAgICB0cnVuY2F0ZUFkZHJlc3M6IHRydW5jYXRlQWRkcmVzcywKICAgIHNtYXJ0QWNjb3VudEVuYWJsZWQ6IHNtYXJ0QWNjb3VudEVuYWJsZWQsCiAgICBvbkNvbm5lY3Q6IG9uQ29ubmVjdAogIH07Cn0pKCk7CgovKiBCYWNrLWNvbXBhdGliaWxpdHkgYWxpYXM6IEx1eGVWYXVsdCdzIGV4aXN0aW5nIGNvZGUgcmVmZXJzIHRvIHRoZQogICBob29rIGFzIHdpbmRvdy5MdXhlVmF1bHRUaGlyZHdlYi4gKi8Kd2luZG93Lkx1eGVWYXVsdFRoaXJkd2ViID0gd2luZG93LlRoaXJkd2ViQ29ubmVjdEhvb2s7Cg=="></script>
 
     <!-- ============================================================
          WALLET GLUE (Money view)
