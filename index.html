@@ -9442,6 +9442,42 @@
             ? 'Sign from my LuxeVault wallet'
             : 'Sign \u2014 ' + opSignerName();
         }
+        /* Bring an element into view inside the sheet's own
+           scroller only. scrollIntoView here also scrolls the
+           app shell behind the sheet and displaces it — the
+           header bug recorded elsewhere in this page — which
+           left the sheet shifted on the member's phone with
+           the signature option out of sight below the status
+           line, only Copy address standing. The sheet is
+           scrolled directly, by the amount the element sits
+           outside its visible box. */
+        function opScrollSheetTo(el) {
+          if (!actionSheet || !el) return;
+          var er = el.getBoundingClientRect();
+          var sr = actionSheet.getBoundingClientRect();
+          if (er.bottom > sr.bottom) {
+            actionSheet.scrollTop += er.bottom - sr.bottom + 16;
+          } else if (er.top < sr.top) {
+            actionSheet.scrollTop += er.top - sr.top - 16;
+          }
+        }
+        /* The signature option, presented to choose: once the
+           quote stands and the balance is checked, the sign
+           button is unhidden, enabled, named for the signing
+           wallet, and brought into view in the sheet — the
+           member chooses to sign and complete, exactly as in
+           any other wallet environment. It is never left to
+           whatever visibility state the sheet happened to be
+           in when it opened. */
+        function opPresentSignOption() {
+          if (!opPrimary) return;
+          opPrimary.hidden = false;
+          opPrimary.disabled = false;
+          opPrimary.classList.remove('is-signed');
+          opPrimary.textContent = opSignButtonText();
+          opScrollSheetTo(opPrimary);
+          opPrimary.focus({ preventScroll: true });
+        }
         function opSetStatus(msg, kind) {
           if (!opStatus) return;
           if (!msg) { opStatus.hidden = true; opStatus.textContent = ''; return; }
@@ -10420,7 +10456,7 @@
             opPayoutEditing = false;
             renderOpPayout();
             opSetStatus('Add your payout destination first \u2014 enter and confirm the bank account your USD should go to. No account is filled in for you, and nothing was submitted.', 'error');
-            if (opPayout) opPayout.scrollIntoView({ block: 'nearest' });
+            if (opPayout) opScrollSheetTo(opPayout);
             if (opPayoutRouting) opPayoutRouting.focus({ preventScroll: true });
             return;
           }
@@ -10434,7 +10470,7 @@
             opBillerEditing = false;
             renderOpBiller();
             opSetStatus('Add the biller destination first \u2014 enter and confirm the biller account your USD should go to. No biller or account is filled in for you, and nothing was submitted.', 'error');
-            if (opBiller) opBiller.scrollIntoView({ block: 'nearest' });
+            if (opBiller) opScrollSheetTo(opBiller);
             if (opBillerName) opBillerName.focus({ preventScroll: true });
             return;
           }
@@ -10538,7 +10574,6 @@
               opSignerName(),
               'op-receipt-status'));
             opReceipt.hidden = false;
-            opPrimary.textContent = opSignButtonText();
             opSetStatus('Ready \u2014 your balance is checked' +
               (opMode === 'cashout'
                 ? ' and your payout destination is confirmed (' +
@@ -10549,7 +10584,9 @@
                   : '') +
               '. Sign in your ' + opSignerName() +
               ' to complete.', 'ok');
-            opReceipt.scrollIntoView({ block: 'nearest' });
+            /* The signature option opens here, in view, for
+               the member to choose to sign and complete. */
+            opPresentSignOption();
           } catch (err) {
             opSetStatus(
               'The quote and balance check did not complete here' +
@@ -10572,9 +10609,25 @@
            approval first, then the execute call, signed in
            order. No public DEX or Bridge route is asked, and
            nothing depends on a public quote finding a route.
+           The transaction form is ThirdWeb's, from the
+           instructions Korey provided (Nov 19, 2026 snippets):
+           each call is built with prepareTransaction and sent
+           with sendAndConfirmTransaction — the form behind
+           useSendAndConfirmTransaction — from the connected
+           account, so a signature is asked in the member's
+           LuxeVault wallet and its confirmation is awaited
+           before anything further is asked. Per Korey,
+           Dec 19, 2026: all transactions and calls work as
+           intended using the private protocol environment, no
+           public DEX; everything else operates exactly like
+           any other wallet environment — quote, balance, the
+           signature option opens, the member chooses to sign,
+           complete, delivered, receipt.
            Each signature is confirmed in turn from the same
-           wallet, so once the approval confirms the second
-           signature is asked automatically; if an approval
+           wallet, so once the approval confirms the execute
+           signature is asked automatically from that same
+           LuxeVault wallet, and the receipt carries both; if
+           an approval
            for the amount already stands, only the execute
            call is signed and that signature is asked directly.
            Delivery completes through the member's own wallet:
@@ -10610,15 +10663,14 @@
             var strong = statusRow.querySelector('strong');
             if (strong) strong.textContent = statusText;
           }
-          if (opReceipt) {
-            opReceipt.hidden = false;
-            opReceipt.scrollIntoView({ block: 'nearest' });
-          }
+          if (opReceipt) opReceipt.hidden = false;
           if (opPrimary) {
+            opPrimary.hidden = false;
             opPrimary.disabled = true;
             opPrimary.classList.add('is-signed');
             opPrimary.textContent =
               'Done \u2014 delivered to your wallet';
+            opScrollSheetTo(opPrimary);
           }
           if (window.LuxeVaultWallet &&
               window.LuxeVaultWallet.readBalances) {
@@ -10906,11 +10958,18 @@
                 'again \u2014 do not assume it signed.', 'error');
           } finally {
             if (!opSigned && opPrimary) {
-              opPrimary.disabled = false;
-              opPrimary.classList.remove('is-signed');
-              opPrimary.textContent = opQuoteChecked
-                ? opSignButtonText()
-                : 'Review quote & check balance';
+              if (opQuoteChecked) {
+                /* Still ready to sign: the signature option
+                   stands open again, in view, to choose. */
+                opPresentSignOption();
+              } else {
+                opPrimary.hidden = false;
+                opPrimary.disabled = false;
+                opPrimary.classList.remove('is-signed');
+                opPrimary.textContent =
+                  'Review quote & check balance';
+                opScrollSheetTo(opPrimary);
+              }
             }
           }
         }
