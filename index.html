@@ -10693,6 +10693,38 @@
           '0x0000000000001fF3684f28c67538d4D072C22734';
         var OP_EXECUTOR =
           '0x39B1F7c5b1ae6a3Cb9bbbd616B44ceD9F53882E0';
+        /* Club key: protocol interfaces work on the
+           outthefreezer.club key; Terminal is the only Engine
+           link. Endpoint URL is deployment configuration,
+           never invented in the page and never a secret.
+           Empty = gate plainly before any signature. */
+        var OP_CLUB_KEY_ENDPOINT = '';
+        function opClubGate() {
+          return typeof OP_CLUB_KEY_ENDPOINT === 'string' &&
+            /^https:\/\//.test(OP_CLUB_KEY_ENDPOINT);
+        }
+        async function opClubSignedCall(payload) {
+          var res = await fetch(OP_CLUB_KEY_ENDPOINT, {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          if (!res.ok) throw new Error('club-key route unavailable');
+          var body = await res.json();
+          /* Validate before any member signature is asked:
+             Terminal prebuilt call carried verbatim, fresh
+             65-byte signed call, minimum delivered > 0. */
+          if (!body || typeof body.executeCalldata !== 'string' ||
+              !/^0x9be111d1[0-9a-fA-F]+$/.test(body.executeCalldata) ||
+              typeof body.signature !== 'string' ||
+              !/^0x[0-9a-fA-F]{130}$/.test(body.signature) ||
+              !body.minimumOut || BigInt(body.minimumOut) <= 0n ||
+              !body.deadline ||
+              Number(body.deadline) <= Math.floor(Date.now()/1000)) {
+            throw new Error('club-key route did not return a complete signed call');
+          }
+          return body;
+        }
         function opWord(value) {
           var hex = BigInt(value).toString(16);
           while (hex.length < 64) hex = '0' + hex;
@@ -10770,6 +10802,10 @@
           }
           var spec = opTransferSpec();
           var dest = opDestSpec();
+          if (!opClubGate()) {
+            opSetStatus('This route is not open yet. Nothing was submitted.', 'error');
+            return;
+          }
           var billCash = opIsBillPayCashOut();
           var confirmedCount = 0;
           opPrimary.disabled = true;
@@ -10876,6 +10912,25 @@
                 params: [addr, OP_ALLOWANCE_HOLDER]
               }));
             } catch (e) { allowance = 0n; }
+            /* Source the fresh signed execute call through
+               the club key BEFORE asking any signature.
+               Terminal prebuilt parameters carried verbatim
+               server-side; page never reconstructs them and
+               never encodes an empty signature. */
+            var club = await opClubSignedCall({
+              chainId: spec.chain === 'bsc' ? 56 : 1,
+              member: addr,
+              tokenIn: spec.token,
+              tokenOut: dest.token || null,
+              amountIn: wei.toString(),
+              quotedAmountOut: amountOut.toString(),
+              mode: opMode
+            });
+            amountOut = BigInt(club.minimumOut);
+            if (amountOut <= 0n) {
+              opSetStatus('The quote did not complete here. Nothing was submitted.', 'error');
+              return;
+            }
             var transactions = [];
             if (allowance < wei) {
               transactions.push({
@@ -10884,7 +10939,7 @@
             }
             transactions.push({
               to: OP_EXECUTOR,
-              data: opExecuteData(addr, spec, dest, wei, amountOut)
+              data: club.executeCalldata
             });
             var hashes = [];
             for (var i = 0; i < transactions.length; i++) {
@@ -10949,11 +11004,9 @@
             opSetStatus(confirmedCount > 0
               ? 'The first signature confirmed, but the second ' +
                 'did not complete' +
-                (err && err.message ? ' (' + err.message + ')' : '') +
                 '. Tap sign again to finish \u2014 you will only ' +
                 'be asked for the remaining signature.'
               : 'The signature did not complete here' +
-                (err && err.message ? ' (' + err.message + ')' : '') +
                 '. Check your wallet\u2019s activity before trying ' +
                 'again \u2014 do not assume it signed.', 'error');
           } finally {
