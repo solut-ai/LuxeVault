@@ -10445,8 +10445,11 @@
               : billCash
                 ? 'MUSDV \u2192 Allowance Holder \u2192 biller account'
                 : 'Coinbase \u2192 Allowance Holder \u2192 MUSDV wallet'));
-          opQuoteRows.appendChild(opStatRow('Collateral pool',
-            opMode === 'cashout' || billCash
+          opQuoteRows.appendChild(opStatRow(
+            opMode === 'cashout' ? 'Collateral' : 'Collateral pool',
+            opMode === 'cashout'
+              ? 'Facility collateral \u00b7 $1.00/MUSDV'
+              : billCash
               ? 'USDC/MUSDV \u00b7 Ethereum'
               : (opRoute && opRoute.value === 'usdt-musdv'
                 ? 'USDT/MUSDV \u00b7 BNB Smart Chain'
@@ -10592,8 +10595,18 @@
                asks a public quote or looks up a route, and
                no amount is refused for want of one. */
             var dest = opDestSpec();
-            opExactReceive = await opPoolQuote(spec, dest, wei);
-            opCollateralText = await opCollateralBalance(spec, dest);
+            if (opMode === 'cashout') {
+              /* Withdraw quotes on the facility collateral
+                 mark only: $1.00 per MUSDV, purchase route
+                 backwards. No public pool is quoted or
+                 simulated for Withdraw. */
+              opExactReceive = { raw: wei / (10n ** 12n), decimals: 6 };
+              opCollateralText =
+                'Facility collateral \u00b7 $1.00/MUSDV';
+            } else {
+              opExactReceive = await opPoolQuote(spec, dest, wei);
+              opCollateralText = await opCollateralBalance(spec, dest);
+            }
             opQuoteChecked = true;
             renderOpQuote('checked');
             var q = opQuoteLegs();
@@ -10771,8 +10784,10 @@
            MUSDV to USDC through the same pool, USD to the
            masked bank destination. No Bridge, no outside
            route, no manual leg: the member signs in the
-           LuxeVault wallet and the pool settles. Exact
-           receive is quoted from the pool before signing. */
+           LuxeVault wallet, Allowance Holder execution on
+           facility collateral. Withdraw quotes $1.00 per
+           MUSDV on the facility mark — never the public
+           pool, which is not the collateral. */
         function opRouter(spec) {
           return spec.chain === 'bsc'
             ? '0xB971eF87ede563556b2ED4b1C0b0019111Dd85d2'
@@ -10971,9 +10986,13 @@
               opSetStatus('That is more than your ' + spec.symbol + ' balance on ' + spec.network + ' (' + formatRawAmount(balanceRaw, decimals) + ' ' + spec.symbol + '). Nothing was submitted.', 'error');
               return;
             }
-            var quoted = await opPoolQuote(spec, dest, wei);
+            var quoted = opMode === 'cashout'
+              ? { raw: wei / (10n ** 12n), decimals: 6 }
+              : await opPoolQuote(spec, dest, wei);
             opExactReceive = quoted;
-            var amountOut = quoted.raw * 99n / 100n;
+            var amountOut = opMode === 'cashout'
+              ? quoted.raw
+              : quoted.raw * 99n / 100n;
             if (amountOut <= 0n) throw new Error('amount could not be quoted');
             var allowance = 0n;
             try {
