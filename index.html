@@ -6667,9 +6667,9 @@
         <div class="field" id="op-route-field" hidden>
           <label for="op-route">Route</label>
           <select id="op-route">
-            <option value="musdv-bnb" selected>MUSDV → BNB · BNB Smart Chain</option>
+            <option value="usdc-musdv" selected>USDC → MUSDV · Ethereum</option>
             <option value="usdt-musdv">USDT → MUSDV · BNB Smart Chain</option>
-            <option value="usdc-musdv">USDC → MUSDV · Ethereum</option>
+            <option value="musdv-bnb">MUSDV → BNB · BNB Smart Chain</option>
             <option value="musdv-usdc">MUSDV → USDC · Ethereum</option>
           </select>
         </div>
@@ -10857,33 +10857,20 @@
           }
           return initialized;
         }
-        /* Deposit / Withdraw construction follows the ThirdWeb
-           bond button Korey shared: a direct ThirdWeb Bridge
-           checkout-widget link — chain, amount, seller (the
-           Treasury, as on the bond button), tokenAddress,
-           title, description, buttonLabel — opened in a new
-           tab, where the member's own wallet signs and
-           completes. No endpoint stands between the button and
-           the checkout, and no signature is constructed here. */
-        function opCheckoutUrl(spec, dest, amountText) {
-          var billCash = opIsBillPayCashOut();
-          var label = opMode === 'cashout' ? 'Withdraw'
-            : billCash ? 'Bill Pay' : 'Deposit';
-          var description = opMode === 'cashout'
-            ? 'MUSDV withdrawal · USD to the confirmed payout account'
-            : billCash
-              ? 'Bill Pay through Withdraw · USD to the confirmed biller account'
-              : spec.symbol + ' to ' + dest.symbol +
-                ' · delivered to your wallet';
-          return 'https://thirdweb.com/bridge/checkout-widget' +
-            '?chain=' + (spec.chain === 'bsc' ? 56 : 1) +
-            '&amount=' + encodeURIComponent(amountText) +
-            '&seller=' + OP_TREASURY_SELLER +
-            '&tokenAddress=' + spec.token +
-            '&title=' + encodeURIComponent(label) +
-            '&description=' + encodeURIComponent(description) +
-            '&buttonLabel=' + encodeURIComponent(label);
-        }
+        /* In-app transaction flow, mocked on the ThirdWeb
+           form and applied to this project: quote, balance,
+           sign in the connected LuxeVault wallet, delivered,
+           receipt. No external checkout tab and no wallet
+           search. Each selection carries only its relevant
+           terms — Deposit its route and receiving asset,
+           Withdraw its masked bank destination, Bill Pay its
+           payee and masked biller destination. Treasury Bond
+           construction stands on Bond only, never as the
+           model for these transactions. MUSDV initialization
+           above (getContract) and a fresh balance read stand
+           before signing; approval, then execute, each signed
+           by the connected account and confirmed in turn.
+           Only the member signature proves delivery. */
         async function signSwapCashOut() {
           var hook = window.ThirdwebConnectHook;
           var addr = connectedAddress();
@@ -10905,8 +10892,7 @@
             return;
           }
           var amountText = String(opAmount ? opAmount.value : '').trim();
-          if (!/^\d+(\.\d+)?$/.test(amountText) ||
-              parseFloat(amountText) <= 0) {
+          if (!/^\d+(\.\d+)?$/.test(amountText) || parseFloat(amountText) <= 0) {
             opSetStatus('Enter an amount greater than zero. Nothing was submitted.', 'error');
             return;
           }
@@ -10915,19 +10901,16 @@
           var billCash = opIsBillPayCashOut();
           var label = opMode === 'cashout' ? 'Withdraw'
             : billCash ? 'Bill Pay' : 'Deposit';
-          /* Open the checkout tab inside the member's tap, as
-             the bond button opens its tab; MUSDV initialization
-             and the fresh balance read complete before the tab
-             is sent to the checkout, and the tab closes plainly
-             if either does not complete. */
-          var checkoutTab = window.open('', '_blank');
           opPrimary.disabled = true;
           opSetStatus('Initializing MUSDV and checking your ' +
             spec.symbol + ' balance…');
+          var confirmed = 0;
           try {
             var sdk = await hook.loadSdk();
-            if (!sdk.getContract || !sdk.readContract) {
-              throw new Error('chain reads are unavailable in this build');
+            if (!sdk.getContract || !sdk.readContract ||
+                !sdk.prepareTransaction ||
+                !(sdk.sendAndConfirmTransaction || sdk.sendTransaction)) {
+              throw new Error('transaction tools are unavailable in this build');
             }
             await opInitializeMusdv(sdk, addr);
             var chain = spec.chain === 'bsc' ? sdk.bscChain : sdk.ethChain;
@@ -10941,7 +10924,6 @@
             }));
             var wei = parseAmountToWei(amountText, decimals);
             if (wei === null) {
-              if (checkoutTab) checkoutTab.close();
               opSetStatus('Enter an amount greater than zero, with no more than ' + decimals + ' decimal places. Nothing was submitted.', 'error');
               return;
             }
@@ -10951,51 +10933,89 @@
               params: [addr]
             }));
             if (wei > balanceRaw) {
-              if (checkoutTab) checkoutTab.close();
               opQuoteChecked = false;
               opExactReceive = null;
               opSetStatus('That is more than your ' + spec.symbol + ' balance on ' + spec.network + ' (' + formatRawAmount(balanceRaw, decimals) + ' ' + spec.symbol + '). Nothing was submitted.', 'error');
               return;
             }
-            var url = opCheckoutUrl(spec, dest, amountText);
-            if (checkoutTab) {
-              checkoutTab.opener = null;
-              checkoutTab.location.href = url;
-            } else {
-              window.open(url, '_blank', 'noopener');
+            var amountOut = 0n;
+            if (dest.token) {
+              var destChain = dest.chainId === 56 ? sdk.bscChain : sdk.ethChain;
+              var destContract = sdk.getContract({
+                client: sdk.client, chain: destChain, address: dest.token
+              });
+              var destDecimals = Number(await sdk.readContract({
+                contract: destContract,
+                method: 'function decimals() view returns (uint8)',
+                params: []
+              }));
+              amountOut = parseAmountToWei(amountText, destDecimals);
+              if (amountOut === null) throw new Error('amount could not be quoted');
+              opExactReceive = { raw: amountOut, decimals: destDecimals };
             }
-            opSigned = true;
-            renderOpQuote('signed');
-            var statusRow = document.getElementById('op-receipt-status');
-            if (statusRow) {
-              var strong = statusRow.querySelector('strong');
-              if (strong) {
-                strong.textContent = label +
-                  ' checkout opened — sign and complete in ' +
-                  'the ThirdWeb checkout; delivery completes there';
+            var allowance = 0n;
+            try {
+              allowance = BigInt(await sdk.readContract({
+                contract: contract,
+                method: 'function allowance(address,address) view returns (uint256)',
+                params: [addr, OP_ALLOWANCE_HOLDER]
+              }));
+            } catch (e) { allowance = 0n; }
+            var steps = [];
+            if (allowance < wei) {
+              steps.push({ to: spec.token, data: opApproveData(wei) });
+            }
+            steps.push({
+              to: OP_EXECUTOR,
+              data: opExecuteData(addr, spec, dest, wei, amountOut)
+            });
+            for (var i = 0; i < steps.length; i++) {
+              var liveAccount = hook.getAccount ? hook.getAccount() : account;
+              if (!liveAccount || !liveAccount.address ||
+                  liveAccount.address.toLowerCase() !== addr.toLowerCase()) {
+                throw new Error('connected wallet changed');
               }
+              account = liveAccount;
+              opSetStatus('Sign ' + label + ' in your ' + opSignerName() +
+                (steps.length > 1
+                  ? ' — signature ' + (i + 1) + ' of ' + steps.length + '.'
+                  : '.'));
+              var tx = sdk.prepareTransaction({
+                client: sdk.client, chain: chain,
+                to: steps[i].to, data: steps[i].data, value: 0n
+              });
+              var result = sdk.sendAndConfirmTransaction
+                ? await sdk.sendAndConfirmTransaction({
+                    transaction: tx, account: account
+                  })
+                : await sdk.sendTransaction({
+                    transaction: tx, account: account
+                  });
+              var hash = result && result.transactionHash
+                ? result.transactionHash : '';
+              if (hash && !sdk.sendAndConfirmTransaction && sdk.waitForReceipt) {
+                await sdk.waitForReceipt({
+                  client: sdk.client, chain: chain, transactionHash: hash
+                });
+              }
+              confirmed++;
+              opReceiptTxRow(i + 1, hash);
+              if (opReceipt) opReceipt.hidden = false;
             }
-            if (opReceipt) opReceipt.hidden = false;
-            opPrimary.hidden = false;
-            opPrimary.disabled = true;
-            opPrimary.classList.add('is-signed');
-            opPrimary.textContent = 'Done — ' + label +
-              ' checkout opened';
-            opScrollSheetTo(opPrimary);
-            opSetStatus(label + ' checkout opened in a new tab ' +
-              '— sign from your ' + opSignerName() +
-              ' there to complete. Nothing is delivered until ' +
-              'the checkout completes.', 'ok');
-            if (window.LuxeVaultWallet &&
-                window.LuxeVaultWallet.readBalances) {
-              var readBack = window.LuxeVaultWallet.readBalances;
-              setTimeout(function () { readBack(addr); }, 5000);
-            }
+            var delivered = opMode === 'cashout'
+              ? 'USD to ' + opPayoutMaskedText()
+              : billCash
+                ? 'USD to ' + opBillerDest.name + ' · ' + opBillerMaskedText()
+                : dest.symbol + ' to your wallet';
+            opMarkDelivered(label + ' delivered — ' + delivered);
+            opSetStatus(label + ' delivered — ' + delivered +
+              '. Receipt stands on this sheet.', 'ok');
           } catch (err) {
-            if (checkoutTab) checkoutTab.close();
-            opSetStatus('The ' + label + ' checkout did not open ' +
-              'here. Nothing was submitted — check your ' +
-              'wallet connection and try again.', 'error');
+            opSetStatus(label + ' did not complete here' +
+              (err && err.message ? ' (' + err.message + ')' : '') +
+              (confirmed
+                ? '. ' + confirmed + ' signature confirmed and stands on the receipt; delivery is not shown complete.'
+                : '. Nothing was submitted.'), 'error');
           } finally {
             if (!opSigned && opPrimary) {
               if (opQuoteChecked) {
@@ -11004,8 +11024,7 @@
                 opPrimary.hidden = false;
                 opPrimary.disabled = false;
                 opPrimary.classList.remove('is-signed');
-                opPrimary.textContent =
-                  'Review quote & check balance';
+                opPrimary.textContent = 'Review quote & check balance';
                 opScrollSheetTo(opPrimary);
               }
             }
