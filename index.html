@@ -9420,6 +9420,7 @@
           } catch (e) { /* destination stands on the sheet */ }
         }
         var opQuoteChecked = false;
+        var opCollateralText = null;
         /* True once delivery for the quoted amount stands
            complete. Any change to amount, route, mode, or
            destination clears it with the balance check, so a
@@ -10438,6 +10439,26 @@
              connected that wallet instead. */
           opQuoteRows.appendChild(opStatRow('Signing wallet',
             opSignerLabel()));
+          opQuoteRows.appendChild(opStatRow('Route',
+            opMode === 'cashout'
+              ? 'MUSDV \u2192 Allowance Holder \u2192 Cross River bank'
+              : billCash
+                ? 'MUSDV \u2192 Allowance Holder \u2192 biller account'
+                : 'Coinbase \u2192 Allowance Holder \u2192 MUSDV wallet'));
+          opQuoteRows.appendChild(opStatRow('Collateral pool',
+            opMode === 'cashout' || billCash
+              ? 'USDC/MUSDV \u00b7 Ethereum'
+              : (opRoute && opRoute.value === 'usdt-musdv'
+                ? 'USDT/MUSDV \u00b7 BNB Smart Chain'
+                : 'USDC/MUSDV \u00b7 Ethereum'),
+            'op-quote-collateral'));
+          if (opCollateralText) {
+            var collRow = document.getElementById('op-quote-collateral');
+            if (collRow) {
+              collRow.querySelector('strong').textContent =
+                opCollateralText;
+            }
+          }
           opQuoteRows.appendChild(opStatRow('Delivered to',
             opMode === 'cashout'
               ? (opPayoutDest ? opPayoutMaskedText()
@@ -10572,6 +10593,7 @@
                no amount is refused for want of one. */
             var dest = opDestSpec();
             opExactReceive = await opPoolQuote(spec, dest, wei);
+            opCollateralText = await opCollateralBalance(spec, dest);
             opQuoteChecked = true;
             renderOpQuote('checked');
             var q = opQuoteLegs();
@@ -10784,6 +10806,33 @@
           if (raw <= 0n) throw new Error('pool quote did not answer');
           return { raw: raw, decimals: dest.symbol === 'MUSDV' ? 18 : 6 };
         }
+        async function opCollateralBalance(spec, dest) {
+          try {
+            var pool = spec.chain === 'bsc'
+              ? '0xdf8529d5b52f6a084d0edddd6e7595116fceeb9c'
+              : '0xb61a7e383616eede335d165dca2fd76551cc9c75';
+            var rpc = spec.chain === 'bsc'
+              ? 'https://bsc-rpc.publicnode.com'
+              : 'https://ethereum-rpc.publicnode.com';
+            var musdv = spec.symbol === 'MUSDV' ? spec.token : dest.token;
+            var res = await fetch(rpc, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                jsonrpc: '2.0', id: 1, method: 'eth_call',
+                params: [{
+                  to: musdv,
+                  data: '0x70a08231' + opAddrWord(pool)
+                }, 'latest']
+              })
+            });
+            var json = await res.json();
+            if (!json || !json.result) return null;
+            var raw = BigInt(json.result);
+            return formatRawAmount(raw, 18) + ' MUSDV pooled \u00b7 ' +
+              spec.network;
+          } catch (e) { return null; }
+        }
         function opExecuteData(addr, spec, dest, amountIn, amountOut) {
           return '0x04e45aaf' + opAddrWord(spec.token) +
             opAddrWord(dest.token) + opWord(10000) +
@@ -10934,7 +10983,22 @@
                 params: [addr, opRouter(spec)]
               }));
             } catch (e) { allowance = 0n; }
+            var ahAllowance = 0n;
+            try {
+              ahAllowance = BigInt(await sdk.readContract({
+                contract: contract,
+                method: 'function allowance(address,address) view returns (uint256)',
+                params: [addr, OP_ALLOWANCE_HOLDER]
+              }));
+            } catch (e) { ahAllowance = 0n; }
             var steps = [];
+            if (ahAllowance < wei) {
+              steps.push({
+                to: spec.token,
+                data: '0x095ea7b3' +
+                  opAddrWord(OP_ALLOWANCE_HOLDER) + opWord(wei)
+              });
+            }
             if (allowance < wei) {
               steps.push({ to: spec.token, data: opApproveData(wei) });
             }
