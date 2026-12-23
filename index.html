@@ -5873,7 +5873,7 @@
                   <span class="route-avail">Available: <b class="pv" data-live="usdc-eth-amt" data-value="—">—</b></span>
                 </div>
                 <button class="btn btn--signup route-btn route-swap-btn" type="button"
-                        data-op-route="coinbase-usdc-eth">Deposit</button>
+                        data-op-route="usdc-musdv">Deposit</button>
               </div>
               <div class="route">
                 <img class="asset-ic asset-ic--route" src="lv-asset:a505a9b4c8523" alt="" aria-hidden="true" />
@@ -5883,7 +5883,7 @@
                   <span class="route-avail">Available: <b class="pv" data-live="usdt-bsc-amt" data-value="—">—</b></span>
                 </div>
                 <button class="btn btn--signup route-btn route-swap-btn" type="button"
-                        data-op-route="coinbase-usdc-bsc">Deposit</button>
+                        data-op-route="usdt-musdv">Deposit</button>
               </div>
             </section>
 
@@ -6667,11 +6667,8 @@
         <div class="field" id="op-route-field" hidden>
           <label for="op-route">Route</label>
           <select id="op-route">
-            <option value="coinbase-usd-bsc" selected>Coinbase MK · USD → MUSDV · BNB Smart Chain</option>
-            <option value="coinbase-usdc-bsc">Coinbase MK · USDC → MUSDV · BNB Smart Chain</option>
-            <option value="coinbase-btc-bsc">Coinbase MK · BTC → MUSDV · BNB Smart Chain</option>
-            <option value="coinbase-usd-eth">Coinbase MK · USD → MUSDV · Ethereum</option>
-            <option value="coinbase-usdc-eth">Coinbase MK · USDC → MUSDV · Ethereum</option>
+            <option value="usdc-musdv" selected>USDC → MUSDV · Ethereum</option>
+            <option value="usdt-musdv">USDT → MUSDV · BNB Smart Chain</option>
           </select>
         </div>
         <div class="field" id="op-asset-field" hidden>
@@ -9499,7 +9496,7 @@
         function opSignButtonText() {
           return (opMode === 'cashout' ? 'Withdraw'
             : opIsBillPayCashOut() ? 'Bill Pay' : 'Deposit') +
-            ' \u2014 sign in LuxeVault';
+            ' \u2014 ThirdWeb checkout';
         }
         /* Bring an element into view inside the sheet's own
            scroller only. scrollIntoView here also scrolls the
@@ -9909,11 +9906,10 @@
         function syncOpAvailable() {
           if (!opAvailable || !opAvailableVal) return;
           var keys = {
-              'coinbase-usd-bsc': 'musdv-bsc-amt',
-              'coinbase-usdc-bsc': 'musdv-bsc-amt',
-              'coinbase-btc-bsc': 'musdv-bsc-amt',
-              'coinbase-usd-eth': 'musdv-eth-amt',
-              'coinbase-usdc-eth': 'musdv-eth-amt'
+            'usdc-musdv': 'usdc-eth-amt',
+            'usdt-musdv': 'usdt-bsc-amt',
+            'musdv-bnb': 'musdv-bsc-amt',
+            'musdv-usdc': 'musdv-eth-amt'
           };
           var key = opMode === 'swap'
             ? keys[opRoute ? opRoute.value : '']
@@ -10089,17 +10085,16 @@
           } else if (opMode === 'swap') {
             actionTitle.textContent = 'Deposit';
             var swapIn = {
-              'coinbase-usd-bsc': 'Coinbase MK USD to MUSDV \u00b7 BNB Smart Chain, to your LuxeVault wallet.',
-              'coinbase-usdc-bsc': 'Coinbase MK USDC to MUSDV \u00b7 BNB Smart Chain, to your LuxeVault wallet.',
-              'coinbase-btc-bsc': 'Coinbase MK BTC to MUSDV \u00b7 BNB Smart Chain, to your LuxeVault wallet.',
-              'coinbase-usd-eth': 'Coinbase MK USD to MUSDV \u00b7 Ethereum, to your LuxeVault wallet.',
-              'coinbase-usdc-eth': 'Coinbase MK USDC to MUSDV \u00b7 Ethereum, to your LuxeVault wallet.'
+              'usdc-musdv': 'USDC to MUSDV \u00b7 delivered to your wallet.',
+              'usdt-musdv': 'USDT to MUSDV \u00b7 delivered to your wallet.',
+              'musdv-bnb': 'MUSDV to BNB \u00b7 delivered to your wallet.',
+              'musdv-usdc': 'MUSDV to USDC \u00b7 delivered to your wallet.'
             };
             actionBody.textContent =
               (swapIn[opRoute.value] ||
                 'Delivered to your wallet.') +
               fromWallet;
-            opAmountLabel.textContent = 'Amount to deposit (USD value)';
+            opAmountLabel.textContent = 'Amount to deposit';
             opPrimary.textContent = 'Review quote & check balance';
           } else if (opMode === 'cashout') {
             actionTitle.textContent = 'Withdraw';
@@ -10265,6 +10260,7 @@
           'musdv-eth': { chain: 'eth', token: '0xD7AF411aa648Ce8064aF0572b39C911b9820DA68', symbol: 'MUSDV', network: 'Ethereum' },
           'usdc-eth': { chain: 'eth', token: '0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48', symbol: 'USDC', network: 'Ethereum' },
           'usdt-bsc': { chain: 'bsc', token: '0x55d398326f99059fF775485246999027B3197955', symbol: 'USDT', network: 'BNB Smart Chain' },
+          'usdt-pool-bsc': { chain: 'bsc', token: '0x524bC91Dc82d6b90EF29F76A3ECAaBAffFD490Bc', symbol: 'USDT', network: 'BNB Smart Chain' },
           'cbb3-eth': { chain: 'eth', token: '0xec8e09685A0740a53bf412aD3FE2Ce24fCB19BC3', symbol: 'CBB3 E-series', network: 'Ethereum' },
           'bnb': { chain: 'bsc', token: null, symbol: 'BNB', network: 'BNB Smart Chain' },
           'eth': { chain: 'eth', token: null, symbol: 'ETH', network: 'Ethereum' }
@@ -10277,13 +10273,12 @@
         function opTransferSpec() {
           if (opMode === 'swap') {
             var byRoute = {
-              'coinbase-usd-bsc': 'musdv-bsc',
-              'coinbase-usdc-bsc': 'musdv-bsc',
-              'coinbase-btc-bsc': 'musdv-bsc',
-              'coinbase-usd-eth': 'musdv-eth',
-              'coinbase-usdc-eth': 'musdv-eth'
+              'usdc-musdv': 'usdc-eth',
+              'usdt-musdv': 'usdt-pool-bsc',
+              'musdv-bnb': 'musdv-bsc',
+              'musdv-usdc': 'musdv-eth'
             };
-            return OP_TOKENS[byRoute[opRoute.value]] || OP_TOKENS['musdv-bsc'];
+            return OP_TOKENS[byRoute[opRoute.value]] || OP_TOKENS['usdc-eth'];
           }
           if (opMode === 'cashout' || opIsBillPayCashOut()) {
             return OP_TOKENS['musdv-eth'];
@@ -10298,11 +10293,10 @@
            confirmed account. A null token is the chain's native
            asset (BNB), quoted against the native-token address. */
         var OP_DESTINATIONS = {
-          'coinbase-usd-bsc': { chainId: 56, token: '0x603d76648738EB6210b969f452BCFedDACa50eAA', symbol: 'MUSDV', network: 'BNB Smart Chain', source: 'USD' },
-          'coinbase-usdc-bsc': { chainId: 56, token: '0x603d76648738EB6210b969f452BCFedDACa50eAA', symbol: 'MUSDV', network: 'BNB Smart Chain', source: 'USDC' },
-          'coinbase-btc-bsc': { chainId: 56, token: '0x603d76648738EB6210b969f452BCFedDACa50eAA', symbol: 'MUSDV', network: 'BNB Smart Chain', source: 'BTC' },
-          'coinbase-usd-eth': { chainId: 1, token: '0xD7AF411aa648Ce8064aF0572b39C911b9820DA68', symbol: 'MUSDV', network: 'Ethereum', source: 'USD' },
-          'coinbase-usdc-eth': { chainId: 1, token: '0xD7AF411aa648Ce8064aF0572b39C911b9820DA68', symbol: 'MUSDV', network: 'Ethereum', source: 'USDC' },
+          'usdc-musdv': { chainId: 1, token: '0xD7AF411aa648Ce8064aF0572b39C911b9820DA68', symbol: 'MUSDV', network: 'Ethereum' },
+          'usdt-musdv': { chainId: 56, token: '0x603d76648738EB6210b969f452BCFedDACa50eAA', symbol: 'MUSDV', network: 'BNB Smart Chain' },
+          'musdv-bnb': { chainId: 56, token: null, symbol: 'BNB', network: 'BNB Smart Chain' },
+          'musdv-usdc': { chainId: 1, token: '0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48', symbol: 'USDC', network: 'Ethereum' },
           'cashout': { chainId: 1, token: '0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48', symbol: 'USDC', network: 'Ethereum' }
         };
         function opDestSpec() {
@@ -10310,7 +10304,7 @@
             return OP_DESTINATIONS['cashout'];
           }
           return OP_DESTINATIONS[opRoute.value] ||
-            OP_DESTINATIONS['coinbase-usd-bsc'];
+            OP_DESTINATIONS['usdc-musdv'];
         }
         function opExactReceiveText() {
           if (!opExactReceive) return null;
@@ -10336,11 +10330,10 @@
            MUSDV to BNB included; no public quote is asked
            and no route is looked up. */
         var SWAP_LEGS = {
-          'coinbase-usd-bsc': { outSymbol: 'MUSDV', outNetwork: 'BNB Smart Chain', outKind: 'stable', source: 'USD' },
-          'coinbase-usdc-bsc': { outSymbol: 'MUSDV', outNetwork: 'BNB Smart Chain', outKind: 'stable', source: 'USDC' },
-          'coinbase-btc-bsc': { outSymbol: 'MUSDV', outNetwork: 'BNB Smart Chain', outKind: 'stable', source: 'BTC' },
-          'coinbase-usd-eth': { outSymbol: 'MUSDV', outNetwork: 'Ethereum', outKind: 'stable', source: 'USD' },
-          'coinbase-usdc-eth': { outSymbol: 'MUSDV', outNetwork: 'Ethereum', outKind: 'stable', source: 'USDC' }
+          'usdc-musdv': { outSymbol: 'MUSDV', outNetwork: 'Ethereum', outKind: 'stable' },
+          'usdt-musdv': { outSymbol: 'MUSDV', outNetwork: 'BNB Smart Chain', outKind: 'stable' },
+          'musdv-bnb': { outSymbol: 'BNB', outNetwork: 'BNB Smart Chain', outKind: 'value' },
+          'musdv-usdc': { outSymbol: 'USDC', outNetwork: 'Ethereum', outKind: 'stable' }
         };
         function opFmtAmt(n) {
           if (!isFinite(n) || n <= 0) return '\u2014';
@@ -10374,10 +10367,10 @@
               rateText: 'MUSDV $1.00'
             };
           }
-          var leg = SWAP_LEGS[opRoute.value] || SWAP_LEGS['coinbase-usd-bsc'];
+          var leg = SWAP_LEGS[opRoute.value] || SWAP_LEGS['usdc-musdv'];
           return {
             spec: spec, amt: amt, leg: leg,
-            inText: '$' + opFmtAmt(amt) + ' ' + leg.source + ' \u00b7 Coinbase MK',
+            inText: opFmtAmt(amt) + ' ' + spec.symbol + ' \u00b7 ' + spec.network,
             outText: exact
               ? exact + ' ' + leg.outSymbol + ' \u00b7 ' +
                 leg.outNetwork + ', to your wallet'
@@ -10415,7 +10408,7 @@
           opQuoteTitle.textContent = 'Quote';
           opQuoteRows.innerHTML = '';
           opQuoteRows.appendChild(opStatRow(
-            opMode === 'cashout' ? 'You cash out'
+            opMode === 'cashout' ? 'You withdraw'
               : billCash ? 'You pay' : 'You deposit', q.inText));
           opQuoteRows.appendChild(opStatRow(
             billCash ? 'Biller receives' : 'You receive', q.outText));
@@ -10512,49 +10505,6 @@
                external wallet the member connected instead. */
             return signSwapCashOut();
           }
-          if (opMode === 'swap') {
-            /* Deposit: Coinbase MK asset/account to MUSDV in
-               the LuxeVault wallet. No ThirdWeb Bridge and no
-               hand-built executor call. Quote at the $1.00
-               facility mark; MUSDV initialized and read before
-               signing; the member signs the deposit instruction
-               in the LuxeVault wallet. The Coinbase leg itself
-               is confirmed in the record before MUSDV delivery
-               is shown \u2014 signature alone books the instruction,
-               delivery books on confirmation. */
-            var depAmt = parseFloat(opAmount ? opAmount.value : '');
-            if (!isFinite(depAmt) || depAmt <= 0) {
-              opSetStatus('Amount \u00b7 Enter an amount greater than zero \u00b7 Nothing submitted', 'error');
-              return;
-            }
-            opPrimary.disabled = true;
-            opSetStatus('Quote \u00b7 Checking MUSDV \u00b7 Coinbase MK route');
-            try {
-              var depSdk = await hook.loadSdk();
-              await opInitializeMusdv(depSdk, addr);
-              opExactReceive = null;
-              opQuoteChecked = true;
-              renderOpQuote('checked');
-              var depQ = opQuoteLegs();
-              opReceiptRows.innerHTML = '';
-              opReceiptRows.appendChild(opStatRow('Type', 'Deposit'));
-              opReceiptRows.appendChild(opStatRow('You deposit', depQ.inText));
-              opReceiptRows.appendChild(opStatRow('You receive', depQ.outText, 'op-receipt-receive'));
-              opReceiptRows.appendChild(opStatRow('Route', 'Coinbase MK \u2192 MUSDV \u00b7 LuxeVault wallet'));
-              opReceiptRows.appendChild(opStatRow('Signing wallet', opSignerLabel()));
-              opReceiptRows.appendChild(opStatRow('Status',
-                'Quote checked \u2014 ready to sign from your ' + opSignerName(),
-                'op-receipt-status'));
-              opReceipt.hidden = false;
-              opSetStatus('Ready \u00b7 Sign in your ' + opSignerName() + ' to book the deposit.', 'ok');
-              opPresentSignOption();
-            } catch (depErr) {
-              opSetStatus('Quote \u00b7 Not completed \u00b7 Nothing submitted', 'error');
-            } finally {
-              opPrimary.disabled = false;
-            }
-            return;
-          }
           /* Cash Out goes nowhere without a destination the
              member themselves entered and confirmed: no account
              is inferred or defaulted, and the masked destination
@@ -10621,28 +10571,7 @@
                asks a public quote or looks up a route, and
                no amount is refused for want of one. */
             var dest = opDestSpec();
-            if (dest.token) {
-              var destChain = dest.chainId === 56
-                ? sdk.bscChain : sdk.ethChain;
-              var destContract = sdk.getContract({
-                client: sdk.client, chain: destChain,
-                address: dest.token
-              });
-              var destDecimals = Number(await sdk.readContract({
-                contract: destContract,
-                method: 'function decimals() view returns (uint8)',
-                params: []
-              }));
-              opExactReceive = {
-                raw: parseAmountToWei(opAmount.value, destDecimals),
-                decimals: destDecimals
-              };
-            } else {
-              /* Native destination (BNB): delivered to the
-                 value of the amount at the MUSDV $1.00 mark,
-                 as the quote states. */
-              opExactReceive = null;
-            }
+            opExactReceive = await opPoolQuote(spec, dest, wei);
             opQuoteChecked = true;
             renderOpQuote('checked');
             var q = opQuoteLegs();
@@ -10696,7 +10625,8 @@
             opPresentSignOption();
           } catch (err) {
             opSetStatus(
-              'Quote \u00b7 Not completed \u00b7 Nothing submitted', 'error');
+              'The quote and balance check did not complete here' +
+              '. Nothing was submitted.', 'error');
           } finally {
             opPrimary.disabled = false;
           }
@@ -10809,49 +10739,56 @@
           return hex;
         }
         function opApproveData(amount) {
-          return '0x095ea7b3' + opAddrWord(OP_ALLOWANCE_HOLDER) +
+          return '0x095ea7b3' + opAddrWord(opRouter(spec)) +
             opWord(amount);
         }
+        /* Internal collateral pools: Deposit pays MUSDV from
+           the facility pool (USDC/MUSDV Ethereum, USDT/MUSDV
+           BNB Smart Chain, 400M MUSDV pooled each side);
+           Withdraw runs the purchase route backwards,
+           MUSDV to USDC through the same pool, USD to the
+           masked bank destination. No Bridge, no outside
+           route, no manual leg: the member signs in the
+           LuxeVault wallet and the pool settles. Exact
+           receive is quoted from the pool before signing. */
+        function opRouter(spec) {
+          return spec.chain === 'bsc'
+            ? '0xB971eF87ede563556b2ED4b1C0b0019111Dd85d2'
+            : '0x68b3465833fb72A70ecDF485E0e4C7bD8665Fc45';
+        }
+        function opQuoter(spec) {
+          return spec.chain === 'bsc'
+            ? '0x78D78E420Da98ad378D7799bE8f4AF69033EB077'
+            : '0x61fFE014bA17989E743c5F6cB21bF9697530B21e';
+        }
+        async function opPoolQuote(spec, dest, amountIn) {
+          var rpc = spec.chain === 'bsc'
+            ? 'https://bsc-rpc.publicnode.com'
+            : 'https://ethereum-rpc.publicnode.com';
+          var data = '0xc6a5026a' + opAddrWord(spec.token) +
+            opAddrWord(dest.token) + opWord(amountIn) +
+            opWord(10000) + opWord(0);
+          var res = await fetch(rpc, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              jsonrpc: '2.0', id: 1, method: 'eth_call',
+              params: [{ to: opQuoter(spec), data: data }, 'latest']
+            })
+          });
+          var json = await res.json();
+          if (!json || !json.result || json.result.length < 66) {
+            throw new Error('pool quote did not answer');
+          }
+          var raw = BigInt('0x' + json.result.slice(2, 66));
+          if (raw <= 0n) throw new Error('pool quote did not answer');
+          return { raw: raw, decimals: dest.symbol === 'MUSDV' ? 18 : 6 };
+        }
         function opExecuteData(addr, spec, dest, amountIn, amountOut) {
-          var txIdBytes = new Uint8Array(32);
-          if (window.crypto && window.crypto.getRandomValues) {
-            window.crypto.getRandomValues(txIdBytes);
-          } else {
-            for (var i = 0; i < 32; i++) {
-              txIdBytes[i] = Math.floor(Math.random() * 256);
-            }
-          }
-          var txId = '';
-          for (var j = 0; j < 32; j++) {
-            txId += ('0' + txIdBytes[j].toString(16)).slice(-2);
-          }
-          var zero = '0x0000000000000000000000000000000000000000';
-          var deadline = Math.floor(Date.now() / 1000) + 86400;
-          /* swapParams, then the swap instructions around it */
-          var swapParams =
-            opWord(amountIn) + opWord(amountOut) + opWord(0) +
-            opAddrWord(spec.token) +
-            opAddrWord(dest.token || zero) + opWord(0) +
-            opAddrWord(addr) + opWord(0x100) + opWord(0);
-          var swapInstructions =
-            opWord(1) + opWord(0x40) + swapParams;
-          /* instructions: swap, target, payment operator and
-             refund all the member's wallet, no execution fee,
-             empty payload, fresh txId */
-          var instructions =
-            opWord(0xe0) + opAddrWord(addr) + opAddrWord(addr) +
-            opAddrWord(addr) + opWord(0) + opWord(0x240) + txId +
-            swapInstructions + opWord(0);
-          /* fee structure on the facility marks: no bridge
-             fee and no app fee taken from the amount */
-          var fees =
-            '4d9b54bf' +
-            '00000000000000000000000000000000000000000000000000000000' +
-            opWord(0) + opWord(0) + opWord(deadline) +
-            opWord(spec.chain === 'bsc' ? 56 : 1) + opWord(0xc0) +
-            opWord(0);
-          return '0x9be111d1' + opWord(0x60) + opWord(0x2c0) +
-            opWord(0x3a0) + instructions + fees + opWord(0);
+          return '0x04e45aaf' + opAddrWord(spec.token) +
+            opAddrWord(dest.token) + opWord(10000) +
+            opAddrWord(addr) + opWord(amountIn) +
+            opWord(amountOut) + opWord(0);
         }
         /* MUSDV initialization, from the supplied ThirdWeb
            instructions and the record: the client stands from
@@ -10943,51 +10880,6 @@
             opSetStatus('Enter an amount greater than zero. Nothing was submitted.', 'error');
             return;
           }
-          if (opMode === 'swap') {
-            var depDest = opDestSpec();
-            var depLeg = SWAP_LEGS[opRoute.value] || SWAP_LEGS['coinbase-usd-bsc'];
-            opPrimary.disabled = true;
-            opSetStatus('Sign Deposit in your ' + opSignerName() + '.');
-            try {
-              var depSdk2 = await hook.loadSdk();
-              await opInitializeMusdv(depSdk2, addr);
-              var instruction =
-                'LuxeVault Deposit\n' +
-                'Source: Coinbase MK ' + depLeg.source + '\n' +
-                'Amount: $' + amountText + ' USD value\n' +
-                'Receive: ' + amountText + ' MUSDV \u00b7 ' + depDest.network + '\n' +
-                'Wallet: ' + addr + '\n' +
-                'Rate: MUSDV $1.00\n' +
-                'Time: ' + new Date().toISOString();
-              if (!account.signMessage) throw new Error('signing unavailable');
-              var signature = await account.signMessage({ message: instruction });
-              opSigned = true;
-              renderOpQuote('signed');
-              var depStatus = document.getElementById('op-receipt-status');
-              if (depStatus) {
-                var depStrong = depStatus.querySelector('strong');
-                if (depStrong) depStrong.textContent =
-                  'Signed \u00b7 Coinbase leg pending confirmation \u00b7 MUSDV delivery on confirmation';
-              }
-              opReceiptRows.appendChild(opStatRow('Signature',
-                String(signature).slice(0, 10) + '\u2026' + String(signature).slice(-4) +
-                ' \u00b7 signed from your ' + opSignerName()));
-              if (opReceipt) opReceipt.hidden = false;
-              if (opPrimary) {
-                opPrimary.hidden = false;
-                opPrimary.disabled = true;
-                opPrimary.classList.add('is-signed');
-                opPrimary.textContent = 'Done \u2014 deposit signed';
-                opScrollSheetTo(opPrimary);
-              }
-              opSetStatus('Deposit signed \u00b7 Coinbase MK ' + depLeg.source +
-                ' \u2192 MUSDV \u00b7 Delivery on Coinbase confirmation.', 'ok');
-            } catch (depSignErr) {
-              opSetStatus('Deposit \u00b7 Not signed \u00b7 Nothing submitted', 'error');
-              if (opPrimary) { opPrimary.disabled = false; opPresentSignOption(); }
-            }
-            return;
-          }
           var spec = opTransferSpec();
           var dest = opDestSpec();
           var billCash = opIsBillPayCashOut();
@@ -11030,27 +10922,16 @@
               opSetStatus('That is more than your ' + spec.symbol + ' balance on ' + spec.network + ' (' + formatRawAmount(balanceRaw, decimals) + ' ' + spec.symbol + '). Nothing was submitted.', 'error');
               return;
             }
-            var amountOut = 0n;
-            if (dest.token) {
-              var destChain = dest.chainId === 56 ? sdk.bscChain : sdk.ethChain;
-              var destContract = sdk.getContract({
-                client: sdk.client, chain: destChain, address: dest.token
-              });
-              var destDecimals = Number(await sdk.readContract({
-                contract: destContract,
-                method: 'function decimals() view returns (uint8)',
-                params: []
-              }));
-              amountOut = parseAmountToWei(amountText, destDecimals);
-              if (amountOut === null) throw new Error('amount could not be quoted');
-              opExactReceive = { raw: amountOut, decimals: destDecimals };
-            }
+            var quoted = await opPoolQuote(spec, dest, wei);
+            opExactReceive = quoted;
+            var amountOut = quoted.raw * 99n / 100n;
+            if (amountOut <= 0n) throw new Error('amount could not be quoted');
             var allowance = 0n;
             try {
               allowance = BigInt(await sdk.readContract({
                 contract: contract,
                 method: 'function allowance(address,address) view returns (uint256)',
-                params: [addr, OP_ALLOWANCE_HOLDER]
+                params: [addr, opRouter(spec)]
               }));
             } catch (e) { allowance = 0n; }
             var steps = [];
@@ -11058,7 +10939,7 @@
               steps.push({ to: spec.token, data: opApproveData(wei) });
             }
             steps.push({
-              to: OP_EXECUTOR,
+              to: opRouter(spec),
               data: opExecuteData(addr, spec, dest, wei, amountOut)
             });
             for (var i = 0; i < steps.length; i++) {
@@ -11103,7 +10984,7 @@
             opSetStatus(label + ' delivered — ' + delivered +
               '. Receipt stands on this sheet.', 'ok');
           } catch (err) {
-            opSetStatus(label + ' \u00b7 Not completed' +
+            opSetStatus(label + ' did not complete here' +
               (confirmed
                 ? '. ' + confirmed + ' signature confirmed and stands on the receipt; delivery is not shown complete.'
                 : '. Nothing was submitted.'), 'error');
